@@ -2,7 +2,7 @@
 
 All notable changes to this project are listed here, newest first.
 
-## 2026-12-02 – untagged: Relax mode: no green over the map in a weather change, no people on the wall
+## 2026-12-02 – v4.19.2: Relax mode: no green over the map in a weather change, no people on the wall
 
 ### Fixed
 - Relax mode, a change of weather on Windows: the whole map turned a translucent green, with
