@@ -2,6 +2,24 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-02 – untagged: Relax mode's map drawn again on Windows when the window's picture is emptied
+
+### Fixed
+- Relax mode on Windows: the map turned plain green, with the map showing only in squares
+  around the people and animals (after a Task Manager window had covered it). WebView2
+  emptied the window's own canvas (`#relax-canvas`); the green is `#relax`'s background. The
+  map's off-screen picture was still there, so only the squares drawn again five times a
+  second came back. `keep()` (v4.18.x) only remade the off-screen canvases. Now, on Windows,
+  every 2 seconds and when the window gets the focus, a see-through middle of that canvas
+  (it is always filled) makes the whole picture drawn again; so does a `contextrestored` on
+  the map's, night's and lights' canvases.
+- ⚙ → *Send feedback…*: the `relax canvases:` line adds the window's canvas (size, the
+  colour at its middle, LOST) and `redrawn N`, how many times it was drawn again.
+- Checked in a WebKitGTK test page set to a Windows user agent, the canvas emptied at 6 s:
+  before, 24.0% of the window plain green 3 s later, the same squares as on Windows; now
+  0.0%. Not yet checked on Windows itself.
+- README: Relax mode, the map drawn again on Windows (both languages).
+
 ## 2026-11-25 – untagged: Relax mode: the walks switched off, and less CPU on Linux
 
 ### Changed

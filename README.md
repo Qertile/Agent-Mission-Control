@@ -382,6 +382,9 @@ The Tasks and Sessions columns can be a camp seen from a tilted camera instead: 
 - It draws only what changes, and nothing while the window is hidden or in Office mode. In
   the full window at a town (measured at `v4.0.1`) it took about 9% of one CPU core, as much as Office mode did then;
   at the biggest era, measured only on a test page without terminals, about 5%.
+- On Windows, if WebView2 empties the window's picture of the map (seen after another
+  window had covered it: plain green with only squares of map around the people), it is
+  drawn again within 2 seconds.
 - The pictures come from Kenney's *Survival Kit*, *Fantasy Town Kit*, *City Kit (Commercial)*,
   *Car Kit* and *Watercraft Kit* (CC0, [kenney.nl](https://www.kenney.nl)) and Quaternius' *Medieval Village
   MegaKit* and *Ultimate Animated Animal Pack* (CC0, [quaternius.com](https://quaternius.com)), some of them recoloured or stretched; `Session HUD/tools/relax_art.py` makes them, once
@@ -943,6 +946,8 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   每個時期只放一次；第一次打開 Relax mode 時不放。
 - 只重畫有變的部分，視窗隱藏或在 Office 模式時完全不跑。完整視窗在小鎮階段（`v4.0.1` 時量的）約占一個 CPU 核心的 9%，
   和當時的 Office 模式一樣；最大時代只在沒有終端機的測試頁量過，約 5%。
+- Windows 上如果 WebView2 把視窗裡的地圖畫面清空（曾在別的視窗蓋住之後發生：一片純綠，只剩小人
+  周圍幾塊地圖），2 秒內會整張重畫。
 - 圖片來自 Kenney 的 *Survival Kit*、*Fantasy Town Kit*、*City Kit (Commercial)*、*Car Kit*、*Watercraft Kit*
   （CC0，[kenney.nl](https://www.kenney.nl)）和 Quaternius 的 *Medieval Village MegaKit*、*Ultimate Animated Animal Pack*
   （CC0，[quaternius.com](https://quaternius.com)），部分重新上色或拉長，由

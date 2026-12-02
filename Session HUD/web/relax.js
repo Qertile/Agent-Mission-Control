@@ -1366,7 +1366,7 @@ const relax = (() => {
         return px === '255,0,0,255' ? 'ok' : 'blank ' + px;
       } catch (e) { return 'unreadable: ' + e.message; }
     };
-    const line = `relax canvases: flat after fill ${flatFilled}; flat ${flatSeen}; ${one('bg', bg)}; ${one('view', view)}; small ${probe(100, 100)}; remade ${remade}; dpr ${window.devicePixelRatio} res ${res} zoom ${zoom.toFixed(2)}`;
+    const line = `relax canvases: flat after fill ${flatFilled}; flat ${flatSeen}; ${one('bg', bg)}; ${one('view', view)}; ${one('canvas', $('relax-canvas'))}; redrawn ${redrawn}; small ${probe(100, 100)}; remade ${remade}; dpr ${window.devicePixelRatio} res ${res} zoom ${zoom.toFixed(2)}`;
     const i = amc.errors.findIndex(l => l.startsWith('relax canvases:'));
     if (i >= 0) amc.errors.splice(i, 1);
     amc.errors.push(line);
@@ -2659,6 +2659,19 @@ const relax = (() => {
     if (want && !timer) timer = setInterval(tick, TICK);
     if (!want && timer) { clearInterval(timer); timer = 0; }
   }
+  // The window's own canvases can be emptied too (WebView2 on Windows, e.g. while another
+  // window covered it): then only the squares tick() draws again come back, on plain green.
+  // compose() always fills the whole canvas, so a see-through middle means it was emptied:
+  // draw it all again. Every 2 seconds on Windows, and when the canvas is given back.
+  let redrawn = 0;                         // how many times, for the report
+  function blankCheck() {
+    if (!on || document.hidden || !view) return;
+    const g = $('relax-canvas').getContext('2d');
+    if (g.isContextLost?.()) return;       // nothing can be drawn now; 'contextrestored' comes later
+    let a = 255;
+    try { const c = g.canvas; a = g.getImageData(c.width >> 1, c.height >> 1, 1, 1).data[3]; } catch (e) { return; }
+    if (a === 0) { redrawn++; compose(); }
+  }
 
   // A name sign: the task board's wood (#a87b4f, a dark edge and a light inner line), with a
   // soft shadow on the ground; weathered grey for an ended session.
@@ -2789,6 +2802,12 @@ const relax = (() => {
 
   function wire() {
     const cv = $('relax-canvas');
+    for (const id of ['relax-canvas', 'relax-night', 'relax-lit'])
+      $(id).addEventListener('contextrestored', () => { redrawn++; compose(); });
+    if (/Windows/.test(navigator.userAgent)) {
+      setInterval(blankCheck, 2000);
+      window.addEventListener('focus', blankCheck);
+    }
     cv.addEventListener('dblclick', e => {
       const b = at(e);
       if (!b) return;
