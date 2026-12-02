@@ -2,6 +2,20 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-02 – untagged: a slide show of a folder as the background
+
+### Added
+- ⚙ → *Theme ▸* → *Background image…* → *Source* → *Slide show of a folder*: the folder's
+  pictures (png, jpg, gif, webp, bmp; not its subfolders) in name order, round and round. Type
+  its path and press Enter, or *Browse…* (the system's folder dialog; not from the remote
+  desktop page). *Every* sets the change, 1 to 60 minutes (5 at first); *Next ▶* changes it now.
+  The picture shown is copied to `Session HUD/web/user-background-slides/` (not in git; the one
+  before is removed), so the remote desktop page shows it too; the next is loaded whole before it
+  is shown. No change while the window is hidden or in Relax mode. After a restart it goes on
+  from the next picture. Fill, Size and Opacity work as for one picture. Checked in a WebKitGTK
+  test page (3 pictures, changed every 5 s then, round to the first); *Browse…* and Windows not
+  yet tried.
+
 ## 2026-12-02 – untagged: Hibernate for several sessions, Terminate asks first
 
 ### Added

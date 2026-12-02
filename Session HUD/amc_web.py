@@ -58,6 +58,8 @@ STATUS_COLORS = {'busy': 'var(--busy)', 'running': 'var(--busy)', 'waiting': 'va
 # A tab's session idle this long (no turn running, nothing typed) has its process ended to
 # free its memory (about 150 MB); a click on the tab starts it again, in the same conversation.
 HIBERNATE_AFTER = 30 * 60
+SLIDES = 'user-background-slides'             # web/ folder of the background slide show's picture
+PICTURES = {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp'}
 INBOX = os.path.join(HERE, 'inbox')         # messages from amc_send.py (_inbox_loop)
 GREY = 'var(--grey)'
 HISTORY = 400_000                          # characters of each tab's output kept for the phone page
@@ -1430,6 +1432,42 @@ class Api:
                     os.remove(os.path.join(web, name))
                 except OSError:
                     pass
+        shutil.rmtree(os.path.join(web, SLIDES), ignore_errors=True)
+
+    def pick_background_folder(self):
+        """⚙ → Theme → Background image… → Browse…: the system's folder dialog; the folder
+        chosen, or None."""
+        kind = webview.FileDialog.FOLDER if hasattr(webview, 'FileDialog') else webview.FOLDER_DIALOG
+        got = self._window.create_file_dialog(kind)
+        return got[0] if got else None
+
+    def background_slide(self, folder, i):
+        """The slide show: picture `i` (counted round) of `folder`'s pictures, in name order,
+        copied to web/user-background-slides/ for the page here and the remote desktop's to
+        load; the one before it is removed. Returns {name, i, count, file} or {error}."""
+        try:
+            names = sorted((n for n in os.listdir(folder)
+                            if os.path.splitext(n)[1].lower() in PICTURES and os.path.isfile(os.path.join(folder, n))),
+                           key=str.lower)
+        except (OSError, TypeError) as e:
+            return {'error': f'cannot read the folder: {e.strerror if isinstance(e, OSError) else e}'}
+        if not names:
+            return {'error': 'no pictures in the folder (png, jpg, gif, webp, bmp)'}
+        i = int(i) % len(names)
+        out = os.path.join(HERE, 'web', SLIDES)
+        os.makedirs(out, exist_ok=True)
+        name = f'{i}{os.path.splitext(names[i])[1].lower()}'
+        for old in os.listdir(out):
+            if old != name:
+                try:
+                    os.remove(os.path.join(out, old))
+                except OSError:
+                    pass
+        try:
+            shutil.copyfile(os.path.join(folder, names[i]), os.path.join(out, name))
+        except OSError as e:
+            return {'error': f'{names[i]}: {e.strerror}'}
+        return {'name': f'{SLIDES}/{name}', 'i': i, 'count': len(names), 'file': names[i]}
 
     def paste_clipboard_image(self):
         """Linux: WebKitGTK gives the page's paste event no image, so the image on the

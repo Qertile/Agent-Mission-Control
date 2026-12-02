@@ -328,6 +328,9 @@
   #bgpanel div.pal-head { color: var(--accent); cursor: default; }
   #bgpanel .bg-row .lab { width: 64px; }
   #bgpanel .bg-row input[type=range] { width: 150px; margin: 0; }
+  #bgpanel #bg-folder { width: 200px; background: var(--bg); color: var(--title); border: 1px solid var(--desc); font: inherit; }
+  #bgpanel #bg-every { width: 56px; background: var(--bg); color: var(--title); border: 1px solid var(--desc); font: inherit; }
+  #bgpanel .bg-msg { max-width: 340px; overflow-wrap: anywhere; }
   #bgpanel .bg-row code { color: var(--note); font: inherit; width: 44px; text-align: right; }
   #bgpanel select { background: var(--bg); color: var(--title); border: 1px solid var(--desc); font: inherit; }
   #bgpanel .bg-act { color: var(--accent); cursor: pointer; white-space: nowrap; }
@@ -2564,7 +2567,33 @@ $('palette').addEventListener('change', e => {
 const BG_KEY = 'amc-background';
 const BG_FITS = {cover: 'Fill', contain: 'Fit', stretch: 'Stretch', center: 'Centre', tile: 'Tile'};
 let bgSet = (() => { try { return JSON.parse(localStorage.getItem(BG_KEY)) || {}; } catch (e) { return {}; } })();
-bgSet = {fit: 'cover', size: 100, opacity: 15, ...bgSet};
+bgSet = {fit: 'cover', size: 100, opacity: 15, source: 'image', folder: '', every: 5, i: 0, ...bgSet};   // every: minutes, 1 to 60
+// The slide show (source 'folder'): python copies picture i of the folder into web/, the page
+// loads it whole, then shows it. Not while the window is hidden or in Relax mode.
+let slideAt = Infinity, slideInfo = '', sliding = false;   // Infinity: not until init()
+async function showSlide(step) {
+  const b = bgSet;
+  if (b.source !== 'folder' || !b.folder || sliding) return;
+  sliding = true;
+  try {
+    const r = await api().background_slide(b.folder, b.i + step);
+    slideAt = Date.now();
+    if (r.error) { slideInfo = r.error; return; }
+    const url = `${r.name}?v=${Date.now()}`;
+    await new Promise(ok => { const im = new Image(); im.onload = im.onerror = ok; im.src = url; });
+    Object.assign(b, {i: r.i, file: r.name, v: +url.split('=')[1]});
+    slideInfo = `${r.i + 1} of ${r.count}: ${r.file}`;
+    saveBg(); applyBg();
+  } finally {
+    sliding = false;
+    if ($('bgpanel').style.display === 'block') { const n = $('bg-info'); if (n) n.textContent = slideInfo; }
+  }
+}
+const bgMinutes = n => Math.min(60, Math.max(1, Math.round(+n) || 5));
+setInterval(() => {
+  if (bgSet.source === 'folder' && bgSet.folder && !document.hidden && !document.body.classList.contains('relax')
+      && Date.now() - slideAt >= bgMinutes(bgSet.every) * 60000) showSlide(1).catch(() => {});
+}, 1000);
 function saveBg() { try { localStorage.setItem(BG_KEY, JSON.stringify(bgSet)); } catch (e) {} }
 function applyBg() {
   const el = $('bg-img'), b = bgSet;
@@ -2582,10 +2611,20 @@ function openBgPanel(note) {
 }
 function drawBgPanel(note) {
   const b = bgSet, sized = b.fit === 'tile' || b.fit === 'center';
+  const folder = b.source === 'folder';
   $('bgpanel').innerHTML =
     '<div class="pal-head">Background image</div>' +
-    `<div class="bg-row"><span class="bg-act" data-bg="pick">${b.file ? 'Change image…' : 'Choose image…'}</span>` +
-      (b.file ? '<span class="bg-act" data-bg="remove">Remove</span>' : '') + '</div>' +
+    `<div class="bg-row"><span class="lab">Source</span><select id="bg-source">` +
+      `<option value="image"${folder ? '' : ' selected'}>One picture</option>` +
+      `<option value="folder"${folder ? ' selected' : ''}>Slide show of a folder</option></select></div>` +
+    (folder
+      ? `<div class="bg-row"><span class="lab">Folder</span><input id="bg-folder" spellcheck="false" placeholder="a folder of pictures" value="${esc(b.folder)}">` +
+          `<span class="bg-act" data-bg="browse">Browse…</span></div>` +
+        `<div class="bg-row"><span class="lab">Every</span><input type="number" id="bg-every" min="1" max="60" step="1" value="${bgMinutes(b.every)}"> minutes` +
+          `<span class="bg-act" data-bg="next">Next ▶</span>` + (b.folder ? '<span class="bg-act" data-bg="remove">Remove</span>' : '') + '</div>' +
+        `<div class="bg-msg" id="bg-info">${esc(slideInfo)}</div>`
+      : `<div class="bg-row"><span class="bg-act" data-bg="pick">${b.file ? 'Change image…' : 'Choose image…'}</span>` +
+          (b.file ? '<span class="bg-act" data-bg="remove">Remove</span>' : '') + '</div>') +
     `<div class="bg-row"><span class="lab">Fill</span><select id="bg-fit">${Object.entries(BG_FITS)
       .map(([k, l]) => `<option value="${k}"${k === b.fit ? ' selected' : ''}>${l}</option>`).join('')}</select></div>` +
     `<div class="bg-row"${sized ? '' : ' style="opacity:0.4"'}><span class="lab">Size</span>` +
@@ -2602,9 +2641,23 @@ $('bgpanel').addEventListener('click', e => {
   if (act === 'remove') {
     api().remove_background();
     delete bgSet.file;
+    bgSet.folder = ''; slideInfo = '';
     saveBg(); applyBg(); drawBgPanel();
   }
+  if (act === 'next') showSlide(1);
+  if (act === 'browse') (async () => {
+    const got = await api().pick_background_folder().catch(() => null);
+    if (got) setFolder(got);
+  })();
 });
+function setFolder(path) {
+  bgSet.folder = path.trim();
+  bgSet.i = 0;
+  slideInfo = '';
+  saveBg(); drawBgPanel();
+  showSlide(0);
+}
+$('bgpanel').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'bg-folder') setFolder(e.target.value); });
 $('bgpanel').addEventListener('input', e => {
   const k = {'bg-size': 'size', 'bg-opacity': 'opacity'}[e.target.id];
   if (!k) return;
@@ -2613,9 +2666,18 @@ $('bgpanel').addEventListener('input', e => {
   saveBg(); applyBg();
 });
 $('bgpanel').addEventListener('change', e => {
-  if (e.target.id !== 'bg-fit') return;
-  bgSet.fit = e.target.value;
-  saveBg(); applyBg(); drawBgPanel();
+  const id = e.target.id;
+  if (id === 'bg-fit') { bgSet.fit = e.target.value; saveBg(); applyBg(); drawBgPanel(); }
+  if (id === 'bg-every') { bgSet.every = bgMinutes(e.target.value); slideAt = Date.now(); saveBg(); drawBgPanel(); }
+  if (id === 'bg-folder' && e.target.value.trim() !== bgSet.folder) setFolder(e.target.value);
+  if (id === 'bg-source') {
+    // One picture and the slide show share the shown file: switching starts afresh.
+    api().remove_background();
+    bgSet.source = e.target.value;
+    delete bgSet.file; slideInfo = '';
+    saveBg(); applyBg(); drawBgPanel();
+    if (bgSet.source === 'folder' && bgSet.folder) showSlide(0);
+  }
 });
 $('bg-file').addEventListener('change', () => {
   const f = $('bg-file').files[0];
@@ -2628,6 +2690,7 @@ $('bg-file').addEventListener('change', () => {
     const name = await api().save_background(reader.result);
     if (!name) { openBgPanel(`${f.name}: not a picture AMC can show`); return; }
     bgSet.file = name;
+    bgSet.source = 'image';
     bgSet.v = Date.now();                   // the same file name, a new picture: load it again
     saveBg(); applyBg(); openBgPanel();
   };
@@ -2677,6 +2740,8 @@ async function init() {
   // The timers first: one failed refresh (or task read) must not leave the page never updating.
   setInterval(refresh, 1000);
   setInterval(refreshTasks, 30000);
+  slideAt = 0;                               // the background slide show may start
+  showSlide(0).catch(e => amc.logError('slides', e));
   await refresh().catch(e => amc.logError('refresh', e));
   await refreshTasks().catch(e => amc.logError('tasks', e));
   showUpdateNote().catch(() => {});
