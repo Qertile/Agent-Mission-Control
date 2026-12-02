@@ -174,8 +174,8 @@
   #tabs::-webkit-scrollbar { display: none; }
   .tab { padding: 6px 14px; cursor: pointer; color: var(--desc); white-space: nowrap; }
   .tab.off { display: none; }
-  .tab.asleep { opacity: 0.6; font-style: italic; }   /* hibernating: a click wakes it */
-  .tab.asleep .dot::after { content: 'z'; font-size: 9px; vertical-align: super; }
+  /* Hibernating: no tab and no pane; a double-click on its row in Session Monitor wakes it. */
+  .tab.asleep { display: none; }
   .tab .x { margin-left: 10px; color: var(--note); }
   .tab .x:hover { color: var(--red); }
   /* The tab typed into: bright, lit and underlined (not bold: the tabs would shift); one
@@ -387,7 +387,7 @@
       <div id="add-tab" title="start a session, or a new one">+</div>
       <div id="wide-btn" title="full width: hide the task and session columns; drag a tab onto a pane's edge to split it">⇔</div>
       <div id="set-btn" title="settings">⚙</div></div></div>
-  <div id="terms"><div id="no-tabs">No session running: start one with +.</div><div id="drop"></div></div>
+  <div id="terms"><div id="no-tabs">No session running: start one with +, or wake a sleeping one with a double-click on its row in Session Monitor.</div><div id="drop"></div></div>
 </div>
 
 <div class="menu" id="row-menu">
@@ -622,7 +622,7 @@ const amc = {
       delete amc.tabs[id];
     }
     for (const t of Object.values(amc.tabs)) if (t.disc) $('tabs').insertBefore(t.tabEl, $('tab-tools'));
-    $('no-tabs').style.display = list.some(t => t.running || t.asleep) || Object.values(amc.tabs).some(t => t.disc) ? 'none' : '';
+    $('no-tabs').style.display = list.some(t => t.running) || Object.values(amc.tabs).some(t => t.disc) ? 'none' : '';
     amc.prune();
     amc.fill();
   },
@@ -638,10 +638,11 @@ const amc = {
     return null;
   },
   leafOf(id) { return amc.leaves().find(l => l.id === id) || null; },
-  live(id) { return !!id && ((amc.tabs[id] && (amc.tabs[id].running || amc.tabs[id].asleep)) || amc.keep.has(id)); },
+  live(id) { return !!id && ((amc.tabs[id] && amc.tabs[id].running) || amc.keep.has(id)); },
 
-  // A hibernating tab (its process ended after 30 minutes idle) starts again on a click on
-  // it or its pane, resuming the same conversation, and is then selected.
+  // A hibernating tab (its process ended after 30 minutes idle) is hidden, tab and pane. A
+  // double-click on its row in Session Monitor starts it again, resuming the same
+  // conversation, and selects it.
   async wake(id) {
     const t = amc.tabs[id];
     if (!t || !t.asleep || t.waking) return;
@@ -649,7 +650,7 @@ const amc = {
     t.term.write('\r\n\x1b[35m[waking…]\x1b[0m\r\n');
     const err = await api().open_tab(id).catch(e => e.message);
     t.waking = false;
-    if (err) { t.term.write(`\x1b[31m${err}\x1b[0m\r\n`); return; }
+    if (err) { t.term.write(`\x1b[31m${err}\x1b[0m\r\n`); $('grid-msg').textContent = `${t.name}: ${err}`; return; }
     await amc.syncTabs();
     amc.select(id);
   },

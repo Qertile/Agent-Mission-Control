@@ -411,9 +411,9 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   already running in another terminal is left there and gets no tab.
 - **Hibernating:** a tab's session idle for 30 minutes (no turn running, not waiting on a
   question, nothing typed) has its process ended to free its memory, about 150 MB each. Its
-  tab stays, dimmed and in italics with a small `z`, and the Session Monitor shows it as
-  *hibernating*. A click on the tab or its pane (a double-click in the Session Monitor; on the
-  phone page, the session under *Hibernating*) starts it again in the same conversation; text
+  tab and its pane are hidden, and the Session Monitor shows it as *hibernating*. A
+  double-click on its row in the Session Monitor (on the phone page, the session under
+  *Hibernating*) starts it again in the same conversation, in the focused pane; text
   sent to it from a chat box wakes it first. While hibernating, SendMessage from other sessions
   cannot reach it (its process is gone, so it is not listed); a session can still send it a
   message through AMC, which wakes it and types the message in, headed
@@ -978,9 +978,9 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   一個。新增 session 或 fork 時名稱已存在，會先確認，再在原位置取代舊的。在分頁裡打字就跟一般終端機一樣。關掉視窗會結束所有分頁；對話會保留，下次接著
   繼續。已經在別的終端機執行的 session 會留在原處，不會有分頁。
 - **休眠**：分頁的 session 閒置 30 分鐘（沒有在跑、沒有在等你回答、沒有打字），就會結束它的程式來
-  釋放記憶體，每個約 150 MB。分頁會留著，變淡、斜體、帶一個小 `z`，Session Monitor 顯示
-  *hibernating*。點分頁或它的窗格（Session Monitor 裡雙擊；手機頁在 *Hibernating* 底下選它）就會
-  重新啟動並接回同一段對話；從輸入框傳文字給它也會先叫醒它。休眠期間其他 session 的 SendMessage
+  釋放記憶體，每個約 150 MB。它的分頁和窗格會藏起來，Session Monitor 顯示 *hibernating*。
+  在 Session Monitor 裡雙擊它那一列（手機頁在 *Hibernating* 底下選它）就會重新啟動、接回同一段
+  對話，放進目前選中的窗格；從輸入框傳文字給它也會先叫醒它。休眠期間其他 session 的 SendMessage
   送不到它（程式已結束，清單裡看不到），但可以透過 AMC 傳：AMC 會叫醒它，再把訊息打進去，開頭是
   `[message from <寄件分頁> via amc_send]`：
   `python3 "Session HUD/amc_send.py" "<分頁名稱>" "<訊息>"`（會印出 `sent` 或失敗原因）。要讓 Claude

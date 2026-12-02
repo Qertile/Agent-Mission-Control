@@ -2,6 +2,16 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-02 – untagged: hibernating tabs hidden
+
+### Changed
+- A hibernating tab is hidden: no tab in the tab bar (it was dimmed, in italics, with a `z`)
+  and no pane; the panes beside it share its space. A double-click on its row in the Session
+  Monitor wakes it, as before, into the focused pane; a message from a chat box or
+  `amc_send.py` still wakes it too. If waking fails, the error shows under the Session Monitor,
+  since its terminal is hidden. With every session asleep, the empty window says to wake one
+  from the Session Monitor. Not yet run in WebKitGTK or WebView2.
+
 ## 2026-12-02 – v4.20.0: a background image of your own
 
 ### Added
