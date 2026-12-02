@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-02 – v4.21.0: a background slide show, Hibernate in the right-click menu, hibernating tabs hidden
+
+Brings the four untagged releases below, since v4.20.0: hibernating tabs hidden, Hibernate in
+the Session Monitor's right-click menu, for several sessions at once with Terminate asking first
+for a busy one, and a slide show of a folder as the background.
+
 ## 2026-12-02 – untagged: a slide show of a folder as the background
 
 ### Added
