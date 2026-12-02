@@ -1408,6 +1408,29 @@ class Api:
             f.write(base64.b64decode(m[2]))
         return path
 
+    def save_background(self, data_url):
+        """⚙ → Theme → Background image…: the chosen picture (a data: URL) saved as
+        web/user-background.<ext> in place of the last one, so the page here and the remote
+        desktop's (which serves web/) both load it. Returns its file name, or None when it is
+        no image."""
+        m = re.fullmatch(r'data:image/(png|jpeg|gif|webp|bmp);base64,(.+)', data_url or '', re.S)
+        if not m:
+            return None
+        self.remove_background()
+        name = f"user-background.{m[1].replace('jpeg', 'jpg')}"
+        with open(os.path.join(HERE, 'web', name), 'wb') as f:
+            f.write(base64.b64decode(m[2]))
+        return name
+
+    def remove_background(self):
+        web = os.path.join(HERE, 'web')
+        for name in os.listdir(web):
+            if name.startswith('user-background.'):
+                try:
+                    os.remove(os.path.join(web, name))
+                except OSError:
+                    pass
+
     def paste_clipboard_image(self):
         """Linux: WebKitGTK gives the page's paste event no image, so the image on the
         clipboard is read through GTK (on its main thread) and saved like save_pasted_image.

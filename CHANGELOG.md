@@ -2,6 +2,17 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-02 – v4.20.0: a background image of your own
+
+### Added
+- ⚙ → *Theme ▸* → *Background image…*: a picture of your own over the window, see-through,
+  with how it fills the window (Fill, Fit, Stretch, Centre, Tile), its size (10–300 %, for
+  Centre and Tile) and its opacity (0–100 %, 15 % at first). Clicks go through it and the menus
+  stay above it. The picture is saved as `Session HUD/web/user-background.<ext>` (png, jpg,
+  gif, webp or bmp, up to 20 MB; not in git), so the remote desktop page shows it too; the
+  settings are kept on this computer, as the theme is. Not shown in Relax mode, whose camp is
+  a picture already. Checked in a WebKitGTK test page; not yet on Windows.
+
 ## 2026-12-02 – v4.19.2: Relax mode: no green over the map in a weather change, no people on the wall
 
 ### Fixed

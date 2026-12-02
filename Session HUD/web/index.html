@@ -316,6 +316,23 @@
   #add-menu .hist-row span:hover { color: var(--red); }
   .menu .commits div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .menu hr { border: 0; border-top: 1px solid var(--line); margin: 3px 0; }
+  /* ⚙ → Theme → Background image…: a picture over the whole window, see-through and not in
+     the way of the mouse (as VS Code's background extensions do), under the menus. Not over
+     Relax mode's camp, which is a picture already. */
+  #bg-img { position: fixed; inset: 0; z-index: 9; pointer-events: none; display: none;
+            background-position: center; background-repeat: no-repeat; }
+  body.relax #bg-img { display: none !important; }
+  #bgpanel div.bg-row { display: flex; align-items: center; gap: 10px; cursor: default; padding: 3px 14px; }
+  #bgpanel div.bg-row:hover, #bgpanel div.pal-head:hover { background: none; color: inherit; }
+  #bgpanel div.pal-head { color: var(--accent); cursor: default; }
+  #bgpanel .bg-row .lab { width: 64px; }
+  #bgpanel .bg-row input[type=range] { width: 150px; margin: 0; }
+  #bgpanel .bg-row code { color: var(--note); font: inherit; width: 44px; text-align: right; }
+  #bgpanel select { background: var(--bg); color: var(--title); border: 1px solid var(--desc); font: inherit; }
+  #bgpanel .bg-act { color: var(--accent); cursor: pointer; white-space: nowrap; }
+  #bgpanel { min-width: 330px; }
+  #bgpanel .bg-act:hover { text-decoration: underline; }
+  #bgpanel .bg-msg { color: var(--note); padding: 0 14px 3px; font-size: 11px; cursor: default; }
   /* ⚙ → Theme → Edit colours…: one row a colour, a click on its swatch to change it. */
   #palette { max-height: 85vh; overflow-y: auto; padding: 6px 0; }
   #palette div.pal-head { color: var(--accent); cursor: default; }
@@ -423,6 +440,9 @@
 </div>
 <div id="cal"></div>
 <div class="menu" id="palette"></div>
+<div class="menu" id="bgpanel"></div>
+<div id="bg-img"></div>
+<input type="file" id="bg-file" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" style="display:none">
 
 <script src="vendor/xterm.js"></script>
 <script src="vendor/addon-fit.js"></script>
@@ -1705,7 +1725,7 @@ function setSubmenu(which) {
   const m = $('set-menu'), def = setMenuDef;
   m.innerHTML = '<div data-back="1">◂ Back</div><hr>' + (which === 'theme'
     ? Object.keys(THEMES).map(n => `<div data-theme="${esc(n)}">${n === themeName ? '✓' : '\u00a0'} ${esc(n)}</div>`).join('') +
-      '<hr><div data-palette="1">\u00a0 Edit colours…</div>'
+      '<hr><div data-palette="1">\u00a0 Edit colours…</div><div data-bgpanel="1">\u00a0 Background image…</div>'
     : Object.entries(AI_LABELS).map(([k, label]) =>
         def.installed.includes(k) ? `<div data-tool="${k}">${k === def.tool ? '✓' : '\u00a0'} ${label}</div>`
                                   : `<div class="disabled" title="not installed">\u00a0 ${label}</div>`).join(''));
@@ -1763,6 +1783,7 @@ $('set-menu').addEventListener('click', e => {
   }
   if (e.target.dataset.theme) applyTheme(e.target.dataset.theme);
   if (e.target.dataset.palette) { e.stopPropagation(); hideMenus(); openPalette(); return; }
+  if (e.target.dataset.bgpanel) { e.stopPropagation(); hideMenus(); openBgPanel(); return; }
   if (e.target.dataset.monitor) {
     const hide = !document.body.classList.contains('no-monitor');
     document.body.classList.toggle('no-monitor', hide);
@@ -2424,7 +2445,7 @@ $('term-menu').addEventListener('click', e => {
   if (act === 'pin') api().pin(m.id, m.text);
   if (act === 'copy') copyText(m.text);
 });
-function hideMenus() { for (const id of ['term-menu', 'row-menu', 'status-menu', 'result-box', 'restore-menu', 'add-menu', 'set-menu', 'send-menu', 'cal', 'palette']) $(id).style.display = 'none'; }
+function hideMenus() { for (const id of ['term-menu', 'row-menu', 'status-menu', 'result-box', 'restore-menu', 'add-menu', 'set-menu', 'send-menu', 'cal', 'palette', 'bgpanel']) $(id).style.display = 'none'; }
 // This window and the remote desktop type into the same terminals, which have one size: the
 // window used last sets it. A click or a key here gives the shown terminals this window's size
 // again (the remote desktop's resize does nothing there; remote-desktop.js claims its own).
@@ -2500,6 +2521,84 @@ $('palette').addEventListener('change', e => {
   saveCustom();
   drawPalette();
 });
+
+// ---------------------------------------------------------------- background image
+// ⚙ → Theme → Background image…: a picture of yours over the window (web/user-background.*,
+// saved by save_background), how it fills the window, its size and how much of it shows. The
+// settings are kept in this computer's page storage, as the theme is.
+const BG_KEY = 'amc-background';
+const BG_FITS = {cover: 'Fill', contain: 'Fit', stretch: 'Stretch', center: 'Centre', tile: 'Tile'};
+let bgSet = (() => { try { return JSON.parse(localStorage.getItem(BG_KEY)) || {}; } catch (e) { return {}; } })();
+bgSet = {fit: 'cover', size: 100, opacity: 15, ...bgSet};
+function saveBg() { try { localStorage.setItem(BG_KEY, JSON.stringify(bgSet)); } catch (e) {} }
+function applyBg() {
+  const el = $('bg-img'), b = bgSet;
+  if (!b.file) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.style.backgroundImage = `url("${b.file}?v=${b.v || 0}")`;
+  el.style.backgroundRepeat = b.fit === 'tile' ? 'repeat' : 'no-repeat';
+  el.style.backgroundSize = {cover: 'cover', contain: 'contain', stretch: '100% 100%'}[b.fit] || `${b.size}%`;
+  el.style.opacity = b.opacity / 100;
+}
+function openBgPanel(note) {
+  drawBgPanel(note);
+  const r = $('set-btn').getBoundingClientRect(), m = $('bgpanel');
+  showAt(m, r.right - m.offsetWidth, r.bottom);
+}
+function drawBgPanel(note) {
+  const b = bgSet, sized = b.fit === 'tile' || b.fit === 'center';
+  $('bgpanel').innerHTML =
+    '<div class="pal-head">Background image</div>' +
+    `<div class="bg-row"><span class="bg-act" data-bg="pick">${b.file ? 'Change image…' : 'Choose image…'}</span>` +
+      (b.file ? '<span class="bg-act" data-bg="remove">Remove</span>' : '') + '</div>' +
+    `<div class="bg-row"><span class="lab">Fill</span><select id="bg-fit">${Object.entries(BG_FITS)
+      .map(([k, l]) => `<option value="${k}"${k === b.fit ? ' selected' : ''}>${l}</option>`).join('')}</select></div>` +
+    `<div class="bg-row"${sized ? '' : ' style="opacity:0.4"'}><span class="lab">Size</span>` +
+      `<input type="range" id="bg-size" min="10" max="300" step="5" value="${b.size}"${sized ? '' : ' disabled'}><code>${b.size}%</code></div>` +
+    `<div class="bg-row"><span class="lab">Opacity</span><input type="range" id="bg-opacity" min="0" max="100" value="${b.opacity}"><code>${b.opacity}%</code></div>` +
+    (note ? `<div class="bg-msg">${esc(note)}</div>` : '') +
+    '<hr><div class="pal-done" data-done="1">Done</div>';
+}
+$('bgpanel').addEventListener('click', e => {
+  e.stopPropagation();                      // open while you set it, closed by Done, Esc or a click outside
+  const act = e.target.dataset.bg;
+  if (e.target.dataset.done) hideMenus();
+  if (act === 'pick') $('bg-file').click();
+  if (act === 'remove') {
+    api().remove_background();
+    delete bgSet.file;
+    saveBg(); applyBg(); drawBgPanel();
+  }
+});
+$('bgpanel').addEventListener('input', e => {
+  const k = {'bg-size': 'size', 'bg-opacity': 'opacity'}[e.target.id];
+  if (!k) return;
+  bgSet[k] = +e.target.value;
+  e.target.parentNode.querySelector('code').textContent = e.target.value + '%';
+  saveBg(); applyBg();
+});
+$('bgpanel').addEventListener('change', e => {
+  if (e.target.id !== 'bg-fit') return;
+  bgSet.fit = e.target.value;
+  saveBg(); applyBg(); drawBgPanel();
+});
+$('bg-file').addEventListener('change', () => {
+  const f = $('bg-file').files[0];
+  $('bg-file').value = '';
+  if (!f) return;
+  // Sent to python whole as text: a very large photo would hold the window up.
+  if (f.size > 20e6) { openBgPanel(`${f.name}: over 20 MB, pick a smaller picture`); return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const name = await api().save_background(reader.result);
+    if (!name) { openBgPanel(`${f.name}: not a picture AMC can show`); return; }
+    bgSet.file = name;
+    bgSet.v = Date.now();                   // the same file name, a new picture: load it again
+    saveBg(); applyBg(); openBgPanel();
+  };
+  reader.readAsDataURL(f);
+});
+applyBg();
 
 // ---------------------------------------------------------------- refresh
 async function refresh() {

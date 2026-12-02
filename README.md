@@ -17,7 +17,8 @@ side in the same folders (see [Linux](#linux)), so there is no separate Linux br
 
 | Tag | What it is |
 |---|---|
-| `v4.19.2` (current) | `v4.19.1` plus Relax mode fixes: a change of weather no longer leaves the map under a green veil on Windows, and a session's person no longer stands on the city wall. See `CHANGELOG.md`. |
+| `v4.20.0` (current) | `v4.19.2` plus a background image of your own: ⚙ → *Theme ▸* → *Background image…*, with its fill, size and opacity. See `CHANGELOG.md`. |
+| `v4.19.2` | `v4.19.1` plus Relax mode fixes: a change of weather no longer leaves the map under a green veil on Windows, and a session's person no longer stands on the city wall. See `CHANGELOG.md`. |
 | `v4.19.1` | `v4.19.0` plus Relax mode fixes: on Windows the map is drawn again when WebView2 empties it, a lost canvas is remade; the walks are off on every system (WebKitGTK crashed with them), and on Linux it uses much less CPU; zoomed out shows every session; the page reloads after its web process ends. See `CHANGELOG.md`. |
 | `v4.19.0` | `v4.18.5` plus your own colours: ⚙ → *Theme ▸* → *Edit colours…* makes a *Custom* theme from any theme, colour by colour. See `CHANGELOG.md`. |
 | `v4.18.5` | `v4.18.4` plus a fix for Relax mode's camp drawn without its map on Windows: its off-screen canvases are kept in memory instead of on the graphics card. See `CHANGELOG.md`. |
@@ -558,6 +559,10 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   (15 for the window, such as Background, Accent, Busy and Waiting, and 4 for the terminals:
   background, text, cursor, selection) to change it in the system's colour picker. The window
   follows as you pick. Custom is then in the list with the others, kept on this computer.
+  *Theme ▸* → *Background image…* puts a picture of yours over the window, see-through: choose
+  it, how it fills the window (Fill, Fit, Stretch, Centre, Tile), its size (Centre and Tile)
+  and its opacity. Clicks go through it. It is saved as `Session HUD/web/user-background.<ext>`,
+  so the remote desktop page shows it too, and is not shown in Relax mode.
 - **Default AI:** `⚙` → *Default AI ▸* picks Claude, Codex or Antigravity (only the installed
   ones) for `Task Reminder` and `Session Manager`, made on their first send. Kept as
   `"defaultTool"` in `Session HUD/hud-config.json`. When those two are already on another
@@ -666,7 +671,8 @@ Windows 和 Linux 版放在同一個分支 `master`：兩個平台的檔案並�
 
 | Tag | 內容 |
 |---|---|
-| `v4.19.2`（目前） | `v4.19.1` 再加上 Relax mode 的修正：Windows 上換天氣時地圖不會再蒙上一層綠；session 的小人不會再站在城牆上。詳見 `CHANGELOG.md`。 |
+| `v4.20.0`（目前） | `v4.19.2` 再加上自訂背景圖片：⚙ → *Theme ▸* → *Background image…*，可調鋪法、大小和透明度。詳見 `CHANGELOG.md`。 |
+| `v4.19.2` | `v4.19.1` 再加上 Relax mode 的修正：Windows 上換天氣時地圖不會再蒙上一層綠；session 的小人不會再站在城牆上。詳見 `CHANGELOG.md`。 |
 | `v4.19.1` | `v4.19.0` 再加上 Relax mode 的修正：Windows 上 WebView2 把地圖畫面清空時會重畫、遺失的畫布會重建；所有系統都關掉沿街散步（有它時 WebKitGTK 會當掉），Linux 上 CPU 用量也少很多；縮到最小時看得到每個 session；網頁程序結束後頁面會重新載入。詳見 `CHANGELOG.md`。 |
 | `v4.19.0` | `v4.18.5` 再加上自訂配色：⚙ → *Theme ▸* → *Edit colours…* 可以從任一主題出發，一個一個顏色改，做成 *Custom* 主題。詳見 `CHANGELOG.md`。 |
 | `v4.18.5` | `v4.18.4` 再加上修正：Windows 上 Relax mode 營地地圖空白；畫面外的畫布改放在記憶體，不放顯示卡。詳見 `CHANGELOG.md`。 |
@@ -1085,6 +1091,9 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   做你自己的主題 *Custom*：先選一個主題當起點，再點 19 個顏色中的任一個（視窗 15 個，例如
   Background、Accent、Busy、Waiting；終端機 4 個：背景、文字、游標、選取），用系統的取色器改。
   改的同時視窗就會跟著變。之後 Custom 會和其他主題列在一起，存在這台電腦上。
+  *Theme ▸* → *Background image…* 可以在視窗上疊一張你自己的半透明圖片：選圖、鋪法（Fill、Fit、
+  Stretch、Centre、Tile）、大小（Centre 和 Tile 才能調）和透明度。滑鼠點擊會穿過它。圖存成
+  `Session HUD/web/user-background.<副檔名>`，所以遠端桌面那頁也看得到；Relax 模式下不顯示。
 - **預設 AI**：`⚙` → *Default AI ▸* 選 Claude、Codex 或 Antigravity（只能選有裝的），
   `Task Reminder` 和 `Session Manager` 第一次送出訊息建立時就用它。存在
   `Session HUD/hud-config.json` 的 `"defaultTool"`。這兩個分頁已經用別的工具時會先問：
