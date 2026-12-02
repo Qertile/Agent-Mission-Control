@@ -309,6 +309,7 @@
   .menu div { padding: 4px 14px; cursor: pointer; }
   .menu div:hover { background: var(--bg); color: var(--accent); }
   .menu div.disabled { color: var(--note); pointer-events: none; }
+  .menu div.armed { color: var(--wait); white-space: normal; max-width: 320px; }
   #result-box input { width: 340px; }
   #add-menu { max-height: 70vh; overflow-y: auto; }
   #add-menu .hist-row { display: flex; justify-content: space-between; gap: 12px; }
@@ -398,6 +399,7 @@
   <div data-act="auto">Open on start</div>
   <div data-act="awake">Keep awake</div>
   <div data-act="sleep">Hibernate</div>
+  <hr>
   <div data-act="term">Terminate</div>
   <div data-act="fork">Fork…</div>
   <hr>
@@ -2185,7 +2187,10 @@ function rowMenu(r, e) {
   // Hibernate: an idle tab of this window, now instead of after 30 minutes.
   const sleep = m.querySelector('[data-act="sleep"]');
   sleep.title = 'end its process now to free its memory; a double-click wakes it';
-  sleep.classList.toggle('disabled', !menuRow || !menuRow.tab || !!menuRow.disc || !!menuRow.asleep || menuRow.status !== 'idle');
+  // Several picked: those that can sleep; the rest are skipped, each with its reason.
+  const sleepy = menuRows.filter(x => x.tab && !x.disc && !x.asleep && x.status === 'idle');
+  sleep.textContent = many ? `Hibernate ${sleepy.length} of ${menuRows.length} sessions` : 'Hibernate';
+  sleep.classList.toggle('disabled', !sleepy.length);
   // Open on start and the model live in agents.json: a session outside it has neither.
   for (const it of m.querySelectorAll('[data-act="auto"], [data-act="model"]'))
     it.classList.toggle('disabled', !menuRow || !menuRow.listed);
@@ -2193,8 +2198,11 @@ function rowMenu(r, e) {
   m.querySelector('[data-act="fork"]').classList.toggle('disabled', !menuRow || !['claude', 'codex'].includes(menuRow.tool));
   // Several picked: Copy and Terminate take them all; the rest is for one session only.
   m.querySelector('[data-act="copy"]').textContent = many ? `Copy ${menuRows.length} rows` : 'Copy';
-  m.querySelector('[data-act="term"]').textContent = many ? `Terminate ${menuRows.length} sessions` : 'Terminate';
-  if (many) for (const it of m.querySelectorAll('[data-act="auto"], [data-act="awake"], [data-act="sleep"], [data-act="fork"], [data-act="settings"], [data-act="model"]'))
+  const term = m.querySelector('[data-act="term"]');
+  term.textContent = many ? `Terminate ${menuRows.length} sessions` : 'Terminate';
+  delete term.dataset.armed;                // asked again each time the menu opens
+  term.classList.remove('armed');
+  if (many) for (const it of m.querySelectorAll('[data-act="auto"], [data-act="awake"], [data-act="fork"], [data-act="settings"], [data-act="model"]'))
     it.classList.add('disabled');
   // Relax mode's Reset place: relax.js shows it, for a building you moved.
   m.querySelector('[data-act="place"]').style.display = 'none';
@@ -2203,15 +2211,31 @@ function rowMenu(r, e) {
 $('row-menu').addEventListener('click', async e => {
   const act = e.target.dataset.act, r = menuRow;
   if (act === 'fork' && r) { e.stopPropagation(); forkBox(r.sid); return; }   // its box stays open
+  // Terminate on a session that is busy or waiting on you (its turn would be lost): the
+  // first click only asks, in the menu; a second click on it ends them.
+  const working = act === 'term' ? menuRows.filter(x => !x.disc && ['busy', 'running', 'waiting'].includes(x.status)) : [];
+  if (working.length && !e.target.dataset.armed) {
+    e.stopPropagation();
+    e.target.dataset.armed = '1';
+    e.target.classList.add('armed');
+    e.target.textContent = `⚠ ${working.map(x => `${x.name} is ${x.status}`).join(', ')}: click again to terminate`;
+    return;
+  }
   hideMenus();
   if (act === 'copy' && r) copyText(menuRows.map(cells).join('\n'));
   if (act === 'copyall') copyText(rows.map(cells).join('\n'));
   if (act === 'auto' && r) await (r.disc ? api().discussion_set_auto_open(r.disc, !r.autoOpen)
                                          : api().set_auto_open(r.sid, !r.autoOpen));
   if (act === 'awake' && r && !r.disc) await api().set_keep_awake(r.sid, !r.keepAwake);
-  if (act === 'sleep' && r && !r.disc) {
-    const err = await api().hibernate(r.sid);
-    $('grid-msg').textContent = `${r.name}: ${err || 'hibernating'}`;
+  // Only idle tabs are asked; python checks each again (Keep awake, a command running, ...).
+  if (act === 'sleep' && r) {
+    const done = [], not = [];
+    for (const x of menuRows) {
+      if (!x.tab || x.disc || x.asleep || x.status !== 'idle') { not.push(`${x.name}: ${x.disc ? 'a discussion' : x.asleep ? 'already asleep' : !x.tab ? 'not a tab here' : x.status}`); continue; }
+      const err = await api().hibernate(x.sid);
+      if (err) not.push(`${x.name}: ${err}`); else done.push(x.name);
+    }
+    $('grid-msg').textContent = [done.length ? `hibernating: ${done.join(', ')}` : '', ...not].filter(Boolean).join(' · ');
     await amc.syncTabs();
   }
   // A discussion's Terminate ends the step under way and closes its tab; it stays in + to reopen.

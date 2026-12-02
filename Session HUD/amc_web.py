@@ -1649,6 +1649,11 @@ class Api:
             return f'it is {status or "starting"}: only an idle session hibernates'
         if is_codex(entry) and not codex_thread(entry) or is_agy(entry) and not agy_conversation(entry):
             return 'its conversation is not saved yet, so it could not wake into it'
+        # As _hibernate_loop: never a session ticked Keep awake or with a command still running.
+        if entry.get('keepAwake'):
+            return 'Keep awake is ticked'
+        if started_since(term.proc.pid, term.started.timestamp() + 60):
+            return 'a command it started is still running'
         self._idle_since.pop(sid, None)
         self._asleep.add(sid)
         term.close()

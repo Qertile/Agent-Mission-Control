@@ -429,7 +429,10 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   - a new Codex or Antigravity tab whose conversation is not found yet.
   Scheduled jobs outside the window (Daily Summary's Task Scheduler jobs, `/schedule` in the
   cloud) are not affected. To put an idle session to sleep at once, right-click its row in the
-  Session Monitor → *Hibernate* (greyed out while it is busy or waiting, or already asleep).
+  Session Monitor → *Hibernate*; with several rows picked, all those that can sleep. It skips,
+  with the reason under the Session Monitor, a session that is busy or waiting, ticked *Keep
+  awake*, or running a command it started. *Terminate* on a session that is busy or waiting
+  asks first in the menu: click it again to end it.
 - **Session list:** double-click a session to show its tab (a session with no terminal,
   such as a scheduled `claude -p` job, says it is a background job). Right-click for Copy,
   Copy all rows, Open on start, Terminate, Fork and Model; right-clicking a tab in the tab bar
@@ -991,7 +994,9 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   - 右鍵選單勾了 *Keep awake* 的 session（存成 `agents.json` 的 `"keepAwake"`）：在跑 `/loop` 或提醒的 session 請勾這個；
   - 還沒找到對話的新 Codex 或 Antigravity 分頁。
   視窗以外的排程（Daily Summary 的工作排程器、雲端的 `/schedule`）不受影響。要讓閒置的 session 馬上
-  休眠，在 Session Monitor 它那一列按右鍵 → *Hibernate*（它在跑、在等你回答或已經休眠時是灰的）。
+  休眠，在 Session Monitor 它那一列按右鍵 → *Hibernate*；選了好幾列時，能休眠的會一起休眠。在跑、在等你
+  回答、勾了 *Keep awake*、或還有它啟動的指令在跑的 session 會跳過，原因寫在 Session Monitor 下方。
+  對在跑或在等你回答的 session 按 *Terminate*，選單會先問一次：再按一次才會結束它。
 - **Session 清單**：雙擊 session 會切到它的分頁（沒有終端機的 session，例如排程跑的
   `claude -p`，會顯示它是背景工作）。右鍵有 Copy、Copy all rows、
   Open on start、Terminate、Fork、Model；在分頁列的分頁上按右鍵，也會跳出同一個選單。上下拖曳 session 可以調整順序，順序存進 `agents.json`，

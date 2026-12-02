@@ -2,6 +2,21 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-02 – untagged: Hibernate for several sessions, Terminate asks first
+
+### Added
+- Right-click → *Hibernate* with several rows picked: "Hibernate 2 of 3 sessions" puts all
+  those that can sleep to sleep; the rest are skipped, each with its reason under the Session
+  Monitor ("hibernating: A, B · C: Keep awake is ticked").
+
+### Changed
+- *Hibernate* now refuses, as the 30-minute hibernation always did, a session ticked *Keep
+  awake* (one running a `/loop` or a reminder) and one with a command it started still running.
+  Checked on a stub Api with a real child process.
+- *Terminate* on a session that is busy or waiting on you asks first, in the menu ("⚠ A is
+  busy: click again to terminate"); a second click ends it. An idle one ends at once, as before.
+  A line now parts *Hibernate* from *Terminate*. Not yet clicked in the real window.
+
 ## 2026-12-02 – untagged: Hibernate in the right-click menu
 
 ### Added
