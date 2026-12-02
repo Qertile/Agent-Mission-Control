@@ -2,7 +2,12 @@
 
 All notable changes to this project are listed here, newest first.
 
-## 2026-12-02 – untagged: Relax mode's map drawn again on Windows when the window's picture is emptied
+## 2026-12-02 – v4.19.1: Relax mode's map drawn again on Windows when the window's picture is emptied
+
+Also brings the six untagged releases below, since v4.19.0 (2026-11-25): the canvas probes in
+Send feedback, a lost canvas remade, the page reloaded after its web process ends, a third of the
+CPU in Relax mode and every session shown zoomed out, the night reaching the window's top, and
+the walks switched off.
 
 ### Fixed
 - Relax mode on Windows: the map turned plain green, with the map showing only in squares

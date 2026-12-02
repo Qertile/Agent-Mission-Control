@@ -17,7 +17,8 @@ side in the same folders (see [Linux](#linux)), so there is no separate Linux br
 
 | Tag | What it is |
 |---|---|
-| `v4.19.0` (current) | `v4.18.5` plus your own colours: ⚙ → *Theme ▸* → *Edit colours…* makes a *Custom* theme from any theme, colour by colour. See `CHANGELOG.md`. |
+| `v4.19.1` (current) | `v4.19.0` plus Relax mode fixes: on Windows the map is drawn again when WebView2 empties it, a lost canvas is remade; on Linux the walks are off (WebKitGTK crashed with them) and it uses much less CPU; zoomed out shows every session; the page reloads after its web process ends. See `CHANGELOG.md`. |
+| `v4.19.0` | `v4.18.5` plus your own colours: ⚙ → *Theme ▸* → *Edit colours…* makes a *Custom* theme from any theme, colour by colour. See `CHANGELOG.md`. |
 | `v4.18.5` | `v4.18.4` plus a fix for Relax mode's camp drawn without its map on Windows: its off-screen canvases are kept in memory instead of on the graphics card. See `CHANGELOG.md`. |
 | `v4.18.4` | `v4.18.3` plus a fix: on a Chinese Windows, developer mode's ⚙ → *Update* no longer stays at *reading GitHub…*. See `CHANGELOG.md`. |
 | `v4.18.3` | `v4.18.2` plus: ⚙ → *Send feedback…* lists Relax mode's canvases (size and the colour at their middle), to find why a camp is drawn without its map on Windows. See `CHANGELOG.md`. |
@@ -664,7 +665,8 @@ Windows 和 Linux 版放在同一個分支 `master`：兩個平台的檔案並�
 
 | Tag | 內容 |
 |---|---|
-| `v4.19.0`（目前） | `v4.18.5` 再加上自訂配色：⚙ → *Theme ▸* → *Edit colours…* 可以從任一主題出發，一個一個顏色改，做成 *Custom* 主題。詳見 `CHANGELOG.md`。 |
+| `v4.19.1`（目前） | `v4.19.0` 再加上 Relax mode 的修正：Windows 上 WebView2 把地圖畫面清空時會重畫、遺失的畫布會重建；Linux 上關掉沿街散步（有它時 WebKitGTK 會當掉），CPU 用量也少很多；縮到最小時看得到每個 session；網頁程序結束後頁面會重新載入。詳見 `CHANGELOG.md`。 |
+| `v4.19.0` | `v4.18.5` 再加上自訂配色：⚙ → *Theme ▸* → *Edit colours…* 可以從任一主題出發，一個一個顏色改，做成 *Custom* 主題。詳見 `CHANGELOG.md`。 |
 | `v4.18.5` | `v4.18.4` 再加上修正：Windows 上 Relax mode 營地地圖空白；畫面外的畫布改放在記憶體，不放顯示卡。詳見 `CHANGELOG.md`。 |
 | `v4.18.4` | `v4.18.3` 再加上修正：中文版 Windows 上，開發者模式的 ⚙ → *Update* 不會再一直停在 *reading GitHub…*。詳見 `CHANGELOG.md`。 |
 | `v4.18.3` | `v4.18.2` 再加上：⚙ → *Send feedback…* 會列出 Relax mode 各張畫布的大小和正中間的顏色，用來查 Windows 上營地地圖空白的原因。詳見 `CHANGELOG.md`。 |
