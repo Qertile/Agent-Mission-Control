@@ -2,6 +2,16 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-02 – untagged: Hibernate in the right-click menu
+
+### Added
+- Session Monitor, right-click → *Hibernate*: an idle tab of this window goes to sleep now
+  instead of after 30 idle minutes, freeing its memory (about 150 MB); a double-click on its row
+  wakes it. Greyed out for a session that is busy or waiting, already asleep, outside this
+  window, a discussion, or with several rows picked. Refused, with the reason under the Session
+  Monitor, for a new Codex or Antigravity tab whose conversation is not found yet. Checked on a
+  stub Api (idle: closed and asleep; busy: refused); not yet clicked in the real window.
+
 ## 2026-12-02 – untagged: hibernating tabs hidden
 
 ### Changed

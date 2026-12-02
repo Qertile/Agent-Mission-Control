@@ -1637,6 +1637,23 @@ class Api:
         """Keep awake: the session never hibernates (agents.json "keepAwake")."""
         core.set_field(sid, 'keepAwake', bool(on))
 
+    def hibernate(self, sid):
+        """Right-click → Hibernate: puts an idle tab to sleep now, as 30 idle minutes would
+        (see _hibernate_loop). Returns None, or why it was not."""
+        term = self._terms.get(sid)
+        entry = next((e for e in core.agents() if e.get('id') == sid), None)
+        if not term or not entry:
+            return 'no tab of this window'
+        status = next((s['status'] for s in self._sessions if s['sid'] == sid), None)
+        if status != 'idle':
+            return f'it is {status or "starting"}: only an idle session hibernates'
+        if is_codex(entry) and not codex_thread(entry) or is_agy(entry) and not agy_conversation(entry):
+            return 'its conversation is not saved yet, so it could not wake into it'
+        self._idle_since.pop(sid, None)
+        self._asleep.add(sid)
+        term.close()
+        return None
+
     def move_session(self, sid, target, after):
         """Moves the agents.json session `sid` just before (or, `after`, just after)
         session `target`: the tab bar's order after a drag, kept for next time."""

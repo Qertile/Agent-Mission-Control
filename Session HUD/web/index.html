@@ -397,6 +397,7 @@
   <hr>
   <div data-act="auto">Open on start</div>
   <div data-act="awake">Keep awake</div>
+  <div data-act="sleep">Hibernate</div>
   <div data-act="term">Terminate</div>
   <div data-act="fork">Fork…</div>
   <hr>
@@ -2181,6 +2182,10 @@ function rowMenu(r, e) {
   awake.textContent = (menuRow && menuRow.keepAwake ? '☑ ' : '☐ ') + 'Keep awake';
   awake.title = 'never hibernate: for a session running a /loop or a reminder';
   awake.classList.toggle('disabled', !menuRow || !menuRow.listed || !!menuRow.disc);
+  // Hibernate: an idle tab of this window, now instead of after 30 minutes.
+  const sleep = m.querySelector('[data-act="sleep"]');
+  sleep.title = 'end its process now to free its memory; a double-click wakes it';
+  sleep.classList.toggle('disabled', !menuRow || !menuRow.tab || !!menuRow.disc || !!menuRow.asleep || menuRow.status !== 'idle');
   // Open on start and the model live in agents.json: a session outside it has neither.
   for (const it of m.querySelectorAll('[data-act="auto"], [data-act="model"]'))
     it.classList.toggle('disabled', !menuRow || !menuRow.listed);
@@ -2189,7 +2194,7 @@ function rowMenu(r, e) {
   // Several picked: Copy and Terminate take them all; the rest is for one session only.
   m.querySelector('[data-act="copy"]').textContent = many ? `Copy ${menuRows.length} rows` : 'Copy';
   m.querySelector('[data-act="term"]').textContent = many ? `Terminate ${menuRows.length} sessions` : 'Terminate';
-  if (many) for (const it of m.querySelectorAll('[data-act="auto"], [data-act="awake"], [data-act="fork"], [data-act="settings"], [data-act="model"]'))
+  if (many) for (const it of m.querySelectorAll('[data-act="auto"], [data-act="awake"], [data-act="sleep"], [data-act="fork"], [data-act="settings"], [data-act="model"]'))
     it.classList.add('disabled');
   // Relax mode's Reset place: relax.js shows it, for a building you moved.
   m.querySelector('[data-act="place"]').style.display = 'none';
@@ -2204,6 +2209,11 @@ $('row-menu').addEventListener('click', async e => {
   if (act === 'auto' && r) await (r.disc ? api().discussion_set_auto_open(r.disc, !r.autoOpen)
                                          : api().set_auto_open(r.sid, !r.autoOpen));
   if (act === 'awake' && r && !r.disc) await api().set_keep_awake(r.sid, !r.keepAwake);
+  if (act === 'sleep' && r && !r.disc) {
+    const err = await api().hibernate(r.sid);
+    $('grid-msg').textContent = `${r.name}: ${err || 'hibernating'}`;
+    await amc.syncTabs();
+  }
   // A discussion's Terminate ends the step under way and closes its tab; it stays in + to reopen.
   if (act === 'term' && r) for (const x of menuRows) {
     if (x.disc) {
