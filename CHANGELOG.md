@@ -2,6 +2,25 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-02 – untagged: Relax mode: no green over the map in a weather change, no people on the wall
+
+### Fixed
+- Relax mode, a change of weather on Windows: the whole map turned a translucent green, with
+  only the sky's top strip clear. The fade drew the old weather's picture, then the new one
+  growing clearer over it; WebView2 had left the old one's canvas blank, so the green under
+  it showed through. Now the new picture is drawn whole and the old one fades out over it:
+  a blank old one only loses the fade. A snow-to-clear fade in a WebKitGTK test page looks
+  as before. Not yet checked on Windows itself.
+- Relax mode, a walled city or town: a session's person could stand on the wall. The wall
+  kept out of a session's building only, up to 0.16 of a plot in front of it, but its person
+  stands and strolls up to 0.19 in front and up to 0.54 to each side, and is drawn over
+  everything. The wall now also keeps out of the strip in front of each session's building
+  (0.92 of a plot to each side, 0.5 forward), so it passes in front of the person. Checked in
+  a WebKitGTK test page with 17 sessions at 2189 messages (Medieval City): before, one person
+  stood on the wall; now none. A town's palisade and a metropolis's walls move the same way.
+- README: the v4.19.1 row said the walks were off on Linux; they are off on every system
+  (both languages).
+
 ## 2026-12-02 – v4.19.1: Relax mode's map drawn again on Windows when the window's picture is emptied
 
 Also brings the six untagged releases below, since v4.19.0 (2026-11-25): the canvas probes in

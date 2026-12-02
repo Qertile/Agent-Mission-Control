@@ -1325,9 +1325,12 @@ const relax = (() => {
     v.fillRect(0, 0, W, H);
     if (oy < SKY_TOP) { v.fillStyle = skyTop; v.fillRect(0, 0, W, Math.ceil((SKY_TOP - oy) * k) + 1); }
     v.imageSmoothingQuality = 'high';
+    // A change of weather: the new picture whole, the old one over it, fading out. (Not the
+    // new one fading in over the old: on Windows the old one's canvas can come back blank,
+    // and then the whole map was the green under it, the new picture faint over it.)
     const fade = bgPrev ? weatherNow().t : 1;
-    if (fade < 1) { v.drawImage(bgPrev, -ox * k, -oy * k, MAP_W * k, MAP_H * k); v.globalAlpha = fade; }
     v.drawImage(bg, -ox * k, -oy * k, MAP_W * k, MAP_H * k);
+    if (fade < 1) { v.globalAlpha = 1 - fade; v.drawImage(bgPrev, -ox * k, -oy * k, MAP_W * k, MAP_H * k); }
     v.globalAlpha = 1;
     const out = cv.getContext('2d');
     out.setTransform(1, 0, 0, 1, 0, 0);
@@ -1679,11 +1682,18 @@ const relax = (() => {
     const C = 8, cols = Math.ceil(MAP_W / C), rows = Math.ceil(MAP_H / C), busy = new Uint8Array(cols * rows);
     // Each one's own ground (not the room kept above it, nor its name under it, which the
     // wall may pass behind): a session's building, a house, or a stall or fountain.
-    for (const p of placed) {
-      const [hw, up, down] = !p.b.prop ? [0.5, 0.34, 0.16] : p.b.house ? [0.36, 0.26, 0.12] : [0.26, 0.2, 0.1];
-      const l = p.x - plot * hw, r = p.x + plot * hw, t = p.y - plot * up, b = p.y + plot * down;
+    const mark = (l, r, t, b) => {
       for (let y = Math.max(0, Math.floor(t / C)); y <= Math.min(rows - 1, Math.floor(b / C)); y++)
         for (let x = Math.max(0, Math.floor(l / C)); x <= Math.min(cols - 1, Math.floor(r / C)); x++) busy[y * cols + x] = 1;
+    };
+    for (const p of placed) {
+      const [hw, up, down] = !p.b.prop ? [0.5, 0.34, 0.16] : p.b.house ? [0.36, 0.26, 0.12] : [0.26, 0.2, 0.1];
+      mark(p.x - plot * hw, p.x + plot * hw, p.y - plot * up, p.y + plot * down);
+      // In front of a session's building, where its person stands and strolls (up to 0.54 to
+      // each side and 0.19 forward, its figure 0.75 high and wide) and is drawn over all else:
+      // a wall there, nearer than the wall's height (40) past its feet, looked as if the
+      // person stood on it.
+      if (!p.b.prop) mark(p.x - plot * 0.92, p.x + plot * 0.92, p.y, p.y + plot * 0.5);
     }
     const ok = q => q.x > 30 && q.x < MAP_W - 30 && q.y > plot * 1.25 && q.y < MAP_H - 30 && !busy[Math.floor(q.y / C) * cols + Math.floor(q.x / C)];
     // How much of a run is on something (0: none of it).
