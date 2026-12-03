@@ -2,6 +2,21 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-03 – untagged: Shuffle for the background slide show
+
+### Added
+- Background image… → *Slide show of a folder* → *Shuffle*: a random order, every picture once a
+  round, a new order each round, and never the same picture twice in a row. Ticking it starts a
+  new order at once; unticking goes on by name from the picture shown. With one or two pictures
+  the order stays by name. Checked with 3, 4 and 12 pictures over 199 seeds of 6 rounds, and
+  ticked and unticked in a WebKitGTK test page; not yet in the real window or on Windows.
+
+### Fixed
+- The slide show's Folder and Every boxes line up with the rest of the panel.
+- v4.21.0's notes on the slide show: after a restart the last picture is shown again first (they
+  said the next one), and it waits while the page is reported hidden, which a window merely
+  covered by another may not be (README too, both languages).
+
 ## 2026-12-02 – v4.21.0: a background slide show, Hibernate in the right-click menu, hibernating tabs hidden
 
 Brings the four untagged releases below, since v4.20.0: hibernating tabs hidden, Hibernate in
@@ -17,8 +32,8 @@ for a busy one, and a slide show of a folder as the background.
   desktop page). *Every* sets the change, 1 to 60 minutes (5 at first); *Next ▶* changes it now.
   The picture shown is copied to `Session HUD/web/user-background-slides/` (not in git; the one
   before is removed), so the remote desktop page shows it too; the next is loaded whole before it
-  is shown. No change while the window is hidden or in Relax mode. After a restart it goes on
-  from the next picture. Fill, Size and Opacity work as for one picture. Checked in a WebKitGTK
+  is shown. No change in Relax mode or while the browser engine reports the page hidden. After a restart it shows
+  the last picture again, then goes on. Fill, Size and Opacity work as for one picture. Checked in a WebKitGTK
   test page (3 pictures, changed every 5 s then, round to the first); *Browse…* and Windows not
   yet tried.
 

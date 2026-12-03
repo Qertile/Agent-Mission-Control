@@ -19,6 +19,7 @@ pywebview pywinpty), and openpyxl for the task statuses.
 import base64
 import json
 import os
+import random
 import re
 import secrets
 import shutil
@@ -307,6 +308,21 @@ def processes():
         except (OSError, IndexError, ValueError):
             pass
     return procs
+
+
+def shuffled(names, seed, turn):
+    """`names` in the random order of round `turn`; a round never starts with the picture the
+    one before it ended with. One or two pictures have no order worth shuffling."""
+    if len(names) < 3:
+        return names
+    def order(k):
+        out = list(names)
+        random.Random(f'{seed}-{k}').shuffle(out)
+        return out
+    now = order(turn)
+    if now[0] == order(turn - 1)[-1]:      # swapping the first two leaves every round's last as it is
+        now[0], now[1] = now[1], now[0]
+    return now
 
 
 def started_since(pid, since):
@@ -1441,10 +1457,12 @@ class Api:
         got = self._window.create_file_dialog(kind)
         return got[0] if got else None
 
-    def background_slide(self, folder, i):
+    def background_slide(self, folder, i, seed=None):
         """The slide show: picture `i` (counted round) of `folder`'s pictures, in name order,
         copied to web/user-background-slides/ for the page here and the remote desktop's to
-        load; the one before it is removed. Returns {name, i, count, file} or {error}."""
+        load; the one before it is removed. With `seed` (Shuffle) each round of the folder has
+        its own random order, every picture once. Returns {name, i, at, count, file}, `at`
+        being its place in name order, or {error}."""
         try:
             names = sorted((n for n in os.listdir(folder)
                             if os.path.splitext(n)[1].lower() in PICTURES and os.path.isfile(os.path.join(folder, n))),
@@ -1453,10 +1471,16 @@ class Api:
             return {'error': f'cannot read the folder: {e.strerror if isinstance(e, OSError) else e}'}
         if not names:
             return {'error': 'no pictures in the folder (png, jpg, gif, webp, bmp)'}
-        i = int(i) % len(names)
+        i, by_name = int(i), names
+        if seed:
+            names = shuffled(names, seed, i // len(names))
+        else:
+            i %= len(names)                # shuffled, i keeps counting: it says which round it is
+        picture = names[i % len(names)]
+        at = by_name.index(picture)
         out = os.path.join(HERE, 'web', SLIDES)
         os.makedirs(out, exist_ok=True)
-        name = f'{i}{os.path.splitext(names[i])[1].lower()}'
+        name = f'{at}{os.path.splitext(picture)[1].lower()}'
         for old in os.listdir(out):
             if old != name:
                 try:
@@ -1464,10 +1488,10 @@ class Api:
                 except OSError:
                     pass
         try:
-            shutil.copyfile(os.path.join(folder, names[i]), os.path.join(out, name))
+            shutil.copyfile(os.path.join(folder, picture), os.path.join(out, name))
         except OSError as e:
-            return {'error': f'{names[i]}: {e.strerror}'}
-        return {'name': f'{SLIDES}/{name}', 'i': i, 'count': len(names), 'file': names[i]}
+            return {'error': f'{picture}: {e.strerror}'}
+        return {'name': f'{SLIDES}/{name}', 'i': i, 'at': at, 'count': len(names), 'file': picture}
 
     def paste_clipboard_image(self):
         """Linux: WebKitGTK gives the page's paste event no image, so the image on the

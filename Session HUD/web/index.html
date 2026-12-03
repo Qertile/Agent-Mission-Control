@@ -330,6 +330,9 @@
   #bgpanel .bg-row input[type=range] { width: 150px; margin: 0; }
   #bgpanel #bg-folder { width: 200px; background: var(--bg); color: var(--title); border: 1px solid var(--desc); font: inherit; }
   #bgpanel #bg-every { width: 56px; background: var(--bg); color: var(--title); border: 1px solid var(--desc); font: inherit; }
+  #bgpanel #bg-folder, #bgpanel #bg-every { margin: 0; }
+  #bgpanel label { display: flex; align-items: center; gap: 6px; padding: 0; }
+  #bgpanel #bg-shuffle { width: auto; margin: 0; }
   #bgpanel .bg-msg { max-width: 340px; overflow-wrap: anywhere; }
   #bgpanel .bg-row code { color: var(--note); font: inherit; width: 44px; text-align: right; }
   #bgpanel select { background: var(--bg); color: var(--title); border: 1px solid var(--desc); font: inherit; }
@@ -2576,13 +2579,13 @@ async function showSlide(step) {
   if (b.source !== 'folder' || !b.folder || sliding) return;
   sliding = true;
   try {
-    const r = await api().background_slide(b.folder, b.i + step);
+    const r = await api().background_slide(b.folder, b.i + step, b.shuffle ? b.seed : null);
     slideAt = Date.now();
     if (r.error) { slideInfo = r.error; return; }
     const url = `${r.name}?v=${Date.now()}`;
     await new Promise(ok => { const im = new Image(); im.onload = im.onerror = ok; im.src = url; });
-    Object.assign(b, {i: r.i, file: r.name, v: +url.split('=')[1]});
-    slideInfo = `${r.i + 1} of ${r.count}: ${r.file}`;
+    Object.assign(b, {i: r.i, at: r.at, file: r.name, v: +url.split('=')[1]});
+    slideInfo = `${r.i % r.count + 1} of ${r.count}: ${r.file}`;
     saveBg(); applyBg();
   } finally {
     sliding = false;
@@ -2622,6 +2625,7 @@ function drawBgPanel(note) {
           `<span class="bg-act" data-bg="browse">Browse…</span></div>` +
         `<div class="bg-row"><span class="lab">Every</span><input type="number" id="bg-every" min="1" max="60" step="1" value="${bgMinutes(b.every)}"> minutes` +
           `<span class="bg-act" data-bg="next">Next ▶</span>` + (b.folder ? '<span class="bg-act" data-bg="remove">Remove</span>' : '') + '</div>' +
+        `<div class="bg-row"><span class="lab">Order</span><label><input type="checkbox" id="bg-shuffle"${b.shuffle ? ' checked' : ''}> Shuffle</label></div>` +
         `<div class="bg-msg" id="bg-info">${esc(slideInfo)}</div>`
       : `<div class="bg-row"><span class="bg-act" data-bg="pick">${b.file ? 'Change image…' : 'Choose image…'}</span>` +
           (b.file ? '<span class="bg-act" data-bg="remove">Remove</span>' : '') + '</div>') +
@@ -2669,6 +2673,14 @@ $('bgpanel').addEventListener('change', e => {
   const id = e.target.id;
   if (id === 'bg-fit') { bgSet.fit = e.target.value; saveBg(); applyBg(); drawBgPanel(); }
   if (id === 'bg-every') { bgSet.every = bgMinutes(e.target.value); slideAt = Date.now(); saveBg(); drawBgPanel(); }
+  if (id === 'bg-shuffle') {
+    // On: a new random order from its first picture. Off: on from the one shown, by name.
+    bgSet.shuffle = e.target.checked;
+    bgSet.i = bgSet.shuffle ? 0 : bgSet.at || 0;
+    bgSet.seed = Date.now();
+    saveBg();
+    if (bgSet.shuffle) showSlide(0);
+  }
   if (id === 'bg-folder' && e.target.value.trim() !== bgSet.folder) setFolder(e.target.value);
   if (id === 'bg-source') {
     // One picture and the slide show share the shown file: switching starts afresh.

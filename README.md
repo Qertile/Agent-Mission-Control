@@ -569,9 +569,10 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   and its opacity. Clicks go through it. It is saved as `Session HUD/web/user-background.<ext>`,
   so the remote desktop page shows it too, and is not shown in Relax mode. *Source* → *Slide
   show of a folder* shows a folder's pictures in turn, in name order: type its path (Enter) or
-  *Browse…*, set *Every* 1 to 60 minutes (5 at first), and *Next ▶* changes it at once. The
-  picture shown is copied to `Session HUD/web/user-background-slides/`; it waits while the
-  window is hidden or in Relax mode.
+  *Browse…*, set *Every* 1 to 60 minutes (5 at first), and *Next ▶* changes it at once. *Shuffle*
+  plays them in a random order, each once a round, with a new order every round (three pictures
+  or more). The picture shown is copied to `Session HUD/web/user-background-slides/`; it waits
+  in Relax mode and while the browser engine reports the page hidden.
 - **Default AI:** `⚙` → *Default AI ▸* picks Claude, Codex or Antigravity (only the installed
   ones) for `Task Reminder` and `Session Manager`, made on their first send. Kept as
   `"defaultTool"` in `Session HUD/hud-config.json`. When those two are already on another
@@ -1108,8 +1109,9 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   Stretch、Centre、Tile）、大小（Centre 和 Tile 才能調）和透明度。滑鼠點擊會穿過它。圖存成
   `Session HUD/web/user-background.<副檔名>`，所以遠端桌面那頁也看得到；Relax 模式下不顯示。*Source* →
   *Slide show of a folder* 會依檔名順序輪流顯示一個資料夾裡的圖：打路徑後按 Enter 或按 *Browse…*，*Every*
-  設 1 到 60 分鐘（預設 5），*Next ▶* 馬上換下一張。顯示中的那張會複製到
-  `Session HUD/web/user-background-slides/`；視窗被遮住或在 Relax 模式時暫停換圖。
+  設 1 到 60 分鐘（預設 5），*Next ▶* 馬上換下一張。勾 *Shuffle* 會隨機播放，每輪每張各一次，每輪重新
+  洗牌（三張以上才有作用）。顯示中的那張會複製到 `Session HUD/web/user-background-slides/`；在 Relax
+  模式，或瀏覽器引擎回報頁面隱藏時，暫停換圖。
 - **預設 AI**：`⚙` → *Default AI ▸* 選 Claude、Codex 或 Antigravity（只能選有裝的），
   `Task Reminder` 和 `Session Manager` 第一次送出訊息建立時就用它。存在
   `Session HUD/hud-config.json` 的 `"defaultTool"`。這兩個分頁已經用別的工具時會先問：
