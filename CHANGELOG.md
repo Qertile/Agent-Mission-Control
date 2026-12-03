@@ -2,7 +2,7 @@
 
 All notable changes to this project are listed here, newest first.
 
-## 2026-12-03 – untagged: Shuffle for the background slide show
+## 2026-12-03 – v4.22.0: Shuffle for the background slide show
 
 ### Added
 - Background image… → *Slide show of a folder* → *Shuffle*: a random order, every picture once a
