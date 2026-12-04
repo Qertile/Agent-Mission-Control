@@ -2,6 +2,19 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-05 – untagged: Windows, no conhost.exe left by each Antigravity usage read (issue #6)
+
+### Fixed
+- Windows: every Antigravity usage read (about every 10 minutes) left a `conhost.exe` under
+  AMC's `pythonw.exe`, about 144 a day, and a window could show for a moment. pywinpty's ConPTY
+  gives a process with no console one (`AllocConsole()`, then hides it) and frees it
+  (`FreeConsole()`) when that pty closes; `pythonw.exe` has none, so when a usage read made the
+  first pty, each read made a console and its `conhost.exe` stayed after the free. With an agy
+  tab open its pty kept the console, which is why the 2026-11-11 watch saw no pile-up. AMC now
+  gives itself a hidden console at start (and before each pty, should it be gone), so pywinpty
+  never makes or frees one. Read from winpty-rs's `pty_impl.rs` as it was for pywinpty 3.1.0;
+  not yet run on Windows. Ending that one `conhost.exe` by hand now ends AMC too.
+
 ## 2026-12-03 – v4.22.0: Shuffle for the background slide show
 
 ### Added
@@ -9,7 +22,7 @@ All notable changes to this project are listed here, newest first.
   round, a new order each round, and never the same picture twice in a row. Ticking it starts a
   new order at once; unticking goes on by name from the picture shown. With one or two pictures
   the order stays by name. Checked with 3, 4 and 12 pictures over 199 seeds of 6 rounds, and
-  ticked and unticked in a WebKitGTK test page; not yet in the real window or on Windows.
+  ticked and unticked in a WebKitGTK test page, and by the user on Windows (2026-12-03).
 
 ### Fixed
 - The slide show's Folder and Every boxes line up with the rest of the panel.

@@ -199,6 +199,7 @@ def agy_usage():
     env = dict(os.environ)
     if not WINDOWS:
         env.update(TERM='xterm-256color')
+    own_console()
     proc = PtyProcess.spawn([exe], cwd=WORK_DIR, env=env, dimensions=(50, 140))
     out = []
 
@@ -346,6 +347,26 @@ def started_since(pid, since):
     return False
 
 
+def own_console():
+    """Windows: give AMC (pythonw.exe, which has no console) a hidden console of its own,
+    kept for its life. pywinpty's ConPTY makes one with AllocConsole() whenever the process
+    has none and frees it with FreeConsole() when that pty closes, but the console host
+    (conhost.exe) stays, and its window shows for a moment before being hidden. A usage read
+    that got the first console so left one conhost.exe behind per read (issue #6). With a
+    console already here, pywinpty's AllocConsole() fails and it neither makes nor frees one.
+    Called before each pty, in case something freed it."""
+    if not WINDOWS:
+        return
+    import ctypes
+    kernel32 = ctypes.windll.kernel32
+    if kernel32.GetConsoleWindow():
+        return
+    if kernel32.AllocConsole():
+        window = kernel32.GetConsoleWindow()
+        if window:
+            ctypes.windll.user32.ShowWindow(window, 0)       # SW_HIDE
+
+
 def free_pty(proc, seconds=5):
     """Windows: let a closed PtyProcess's pty, and with it its console host, go. pywinpty's
     own reader thread holds the pty, and its read waits for output that never comes once
@@ -422,6 +443,7 @@ class Term:
         env = dict(os.environ)
         if not WINDOWS:
             env.update(TERM='xterm-256color', COLORTERM='truecolor')
+        own_console()
         self.proc = PtyProcess.spawn(argv, cwd=WORK_DIR, env=env, dimensions=(30, 100))
         self.lock = threading.Lock()
         self.started = datetime.now()
@@ -2558,6 +2580,7 @@ def main():
     if not WINDOWS:
         from single_instance import replace_previous
         replace_previous('mission-control-web')
+    own_console()                       # before any pty: see own_console
     api = Api()
     # The browser cache outlives the window (private_mode=False), so the latest modified
     # time of the page and relax.js in its URL makes either load fresh when edited.
