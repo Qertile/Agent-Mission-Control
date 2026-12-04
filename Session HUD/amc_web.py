@@ -1663,7 +1663,7 @@ class Api:
                 note += f" · account {u['account_at']:%H:%M:%S}"
             elif u['account_error']:
                 note += f" · account: {u['account_error']}"
-        return {'rows': rows, 'usage': self._usage_view(), 'note': note, 'camp': camp}
+        return {'rows': rows, 'usage': self._usage_view(), 'note': note, 'camp': camp, 'bt': self._bt_view()}
 
     def _ended_turn_total(self, entries, running):
         """The turns of the agents.json sessions not running now (Relax mode's camp grows
@@ -2400,8 +2400,30 @@ class Api:
             return
         try:
             bt_link.serve(conf['peer'], self._bt_deliver, conf.get('channel', bt_link.CHANNEL))
+            self._bt_listening = True
         except OSError as e:
+            self._bt_listening = str(e)
             print(f'bluetooth: cannot listen: {e}', file=sys.stderr, flush=True)
+
+    def _bt_view(self):
+        """The tab bar's ⇄ mark: None without a Bluetooth peer in hud-config.json, else
+        whether this AMC listens, the channels, the other computer's name once known, and
+        the latest messages each way, newest first."""
+        conf = self._config.get('bluetooth') or {}
+        if not conf.get('peer'):
+            return None
+        listening = getattr(self, '_bt_listening', None)
+        # An arrow while a message is on its way, and for 3 s after, so a quick one still shows
+        # (the page asks once a second).
+        recent = lambda way: bt_link.moving[way] > 0 or any(
+            e['way'] == way and time.time() - e['at'] < 3 for e in list(bt_link.events))
+        return {'peer': conf['peer'], 'name': bt_link.peer_name['name'], 'host': socket.gethostname(),
+                'sending': recent('out'), 'receiving': recent('in'),
+                'listening': listening is True,
+                'listenError': listening if isinstance(listening, str) else None,
+                'channel': conf.get('channel', bt_link.CHANNEL), 'peerChannel': bt_link.peer_channel(conf),
+                'events': [{**e, 'at': datetime.fromtimestamp(e['at']).strftime('%H:%M:%S')}
+                           for e in reversed(list(bt_link.events))]}
 
     def _tab_of(self, pid):
         """The name of the tab whose process `pid` runs under, or None."""

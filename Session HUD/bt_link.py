@@ -19,10 +19,30 @@ bt_send.py hands a message to this computer's AMC, which sends it with ask().
 import json
 import socket
 import threading
+import time
+from collections import deque
 
 CHANNEL = 7
 WAIT = 150          # the other AMC may wake a hibernating tab first: up to 90 s for its prompt
 LIMIT = 1_000_000   # bytes of one message line
+
+# For the tab bar's ⇄ mark (amc_web.py, _bt_view): the latest messages each way, newest last,
+# and the other computer's name once a message or an answer has told it.
+events = deque(maxlen=20)
+peer_name = {'name': None}
+moving = {'out': 0, 'in': 0}        # messages on their way now, each way (the mark's arrows)
+_moving_lock = threading.Lock()
+
+
+def _move(way, step):
+    with _moving_lock:
+        moving[way] += step
+
+
+def _note(way, tab, err, device=None):
+    if device:
+        peer_name['name'] = str(device)
+    events.append({'at': time.time(), 'way': way, 'tab': str(tab or ''), 'error': err})
 
 
 def peer_channel(conf):
@@ -66,13 +86,18 @@ def serve(peer, deliver, channel=CHANNEL, family=None, address=None):
         with conn:
             if family is None and str(addr[0]).upper() != peer.upper():
                 return
+            msg = {}
+            _move('in', 1)
             try:
                 msg = _read_line(conn)
                 err = deliver(msg)
             except (OSError, ValueError) as e:
                 err = f'bad message: {e}'
+            finally:
+                _move('in', -1)
+            _note('in', f"{msg.get('from') or '?'} → {msg.get('to') or '?'}", err, msg.get('device'))
             try:
-                _write_line(conn, {'error': err})
+                _write_line(conn, {'error': err, 'device': socket.gethostname()})
             except OSError:
                 pass
 
@@ -89,14 +114,21 @@ def serve(peer, deliver, channel=CHANNEL, family=None, address=None):
 
 def ask(peer, msg, channel=CHANNEL, family=None, address=None):
     """Sends `msg` to the other AMC and waits for its answer: None, or what went wrong."""
+    device = None
+    _move('out', 1)
     try:
         with socket.socket(*(family or _family())) as sock:
             sock.settimeout(20)
             sock.connect(address or (peer, channel))
             sock.settimeout(WAIT)
             _write_line(sock, msg)
-            return _read_line(sock).get('error')
+            answer = _read_line(sock)
+            err, device = answer.get('error'), answer.get('device')
     except socket.timeout:
-        return 'no answer over Bluetooth (is the other computer on, with AMC running, in range?)'
+        err = 'no answer over Bluetooth (is the other computer on, with AMC running, in range?)'
     except (OSError, ValueError) as e:
-        return f'Bluetooth: {e}'
+        err = f'Bluetooth: {e}'
+    finally:
+        _move('out', -1)
+    _note('out', f"{msg.get('from') or '?'} → {msg.get('to') or '?'}", err, device)
+    return err

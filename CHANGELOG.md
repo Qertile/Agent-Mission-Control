@@ -2,6 +2,21 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-05 – untagged: the Bluetooth link drawn in the tab bar
+
+### Added
+- Left of `+` in the tab bar, when `hud-config.json` names a Bluetooth peer: two computers
+  (this one on the left) and the line between them, green when the latest message either way
+  went through, red when it failed, yellow before any, grey and dotted (the name struck
+  through) when this AMC is not listening. While a message is on its way, and for 3 s after, a
+  breathing dashed arrow runs right (this computer sends) or left (it receives), both when both.
+  Hover: both names, the channels and the latest 20 messages with their time, way, tabs and
+  result. The other computer's name comes with its first message or answer (the answer now
+  carries it); until then its address shows. The list is kept in memory, so a restart empties
+  it. Checked: the data on a stub Api over TCP, and every state drawn in a WebKitGTK test page,
+  with only the arrows changing between two snapshots half a second apart; not yet in the real
+  window or on Windows.
+
 ## 2026-12-05 – untagged: Bluetooth works both ways (Linux 11 / 8, Windows 8 / 11)
 
 ### Fixed
