@@ -17,7 +17,9 @@ side in the same folders (see [Linux](#linux)), so there is no separate Linux br
 
 | Tag | What it is |
 |---|---|
-| `v4.22.0` (current) | `v4.21.0` plus *Shuffle* for the background slide show: a random order, every picture once a round. See `CHANGELOG.md`. |
+| `v5.0.0` (current) | `v4.22.1` plus messages between two computers' AMCs over Bluetooth: `Session HUD/bt_send.py "<tab there>" "<message>"`, the answer coming back the same way, and the link drawn above Tasks. See `CHANGELOG.md`. |
+| `v4.22.1` | `v4.22.0` plus, on Windows, no `conhost.exe` left behind by each Antigravity usage read, and each agy call written to `amc-web.log`. See `CHANGELOG.md`. |
+| `v4.22.0` | `v4.21.0` plus *Shuffle* for the background slide show: a random order, every picture once a round. See `CHANGELOG.md`. |
 | `v4.21.0` | `v4.20.0` plus a slide show of a folder as the background (every 1 to 60 minutes), *Hibernate* in the Session Monitor's right-click menu (several sessions at once; *Terminate* asks first for a busy one), and hibernating tabs hidden. See `CHANGELOG.md`. |
 | `v4.20.0` | `v4.19.2` plus a background image of your own: ⚙ → *Theme ▸* → *Background image…*, with its fill, size and opacity. See `CHANGELOG.md`. |
 | `v4.19.2` | `v4.19.1` plus Relax mode fixes: a change of weather no longer leaves the map under a green veil on Windows, and a session's person no longer stands on the city wall. See `CHANGELOG.md`. |
@@ -699,7 +701,9 @@ Windows 和 Linux 版放在同一個分支 `master`：兩個平台的檔案並�
 
 | Tag | 內容 |
 |---|---|
-| `v4.22.0`（目前） | `v4.21.0` 再加上背景幻燈片的 *Shuffle*：隨機播放，每輪每張各一次。詳見 `CHANGELOG.md`。 |
+| `v5.0.0`（目前） | `v4.22.1` 再加上：兩台電腦的 AMC 透過藍牙互傳訊息：`Session HUD/bt_send.py "<對方的分頁>" "<訊息>"`，回覆也從同一條路傳回來；Tasks 上方會畫出連線狀態。詳見 `CHANGELOG.md`。 |
+| `v4.22.1` | `v4.22.0` 再加上：Windows 上每次讀 Antigravity 用量不再留下 `conhost.exe`；AMC 每次執行 agy 都會寫進 `amc-web.log`。詳見 `CHANGELOG.md`。 |
+| `v4.22.0` | `v4.21.0` 再加上背景幻燈片的 *Shuffle*：隨機播放，每輪每張各一次。詳見 `CHANGELOG.md`。 |
 | `v4.21.0` | `v4.20.0` 再加上：資料夾幻燈片當背景（每 1 到 60 分鐘換一張）、Session Monitor 右鍵選單的 *Hibernate*（可多選；對在跑的 session 按 *Terminate* 會先問一次），以及休眠的分頁會藏起來。詳見 `CHANGELOG.md`。 |
 | `v4.20.0` | `v4.19.2` 再加上自訂背景圖片：⚙ → *Theme ▸* → *Background image…*，可調鋪法、大小和透明度。詳見 `CHANGELOG.md`。 |
 | `v4.19.2` | `v4.19.1` 再加上 Relax mode 的修正：Windows 上換天氣時地圖不會再蒙上一層綠；session 的小人不會再站在城牆上。詳見 `CHANGELOG.md`。 |

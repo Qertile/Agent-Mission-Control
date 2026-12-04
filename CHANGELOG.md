@@ -2,6 +2,15 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-05 – v5.0.0: messages between two computers' AMCs over Bluetooth
+
+Brings the five untagged releases below, since v4.22.1: `Session HUD/bt_send.py`, which sends a
+message from a session here to a tab of the AMC on another computer over Bluetooth RFCOMM and
+gets the answer back the same way; separate listening and sending channels (`"channel"`,
+`"peerChannel"` in `hud-config.json`), checked both ways between Linux (11 / 8) and Windows
+(8 / 11); and the link drawn above Tasks: two computers, the line coloured by how the latest
+message went, a breathing dashed arrow each way a message travels.
+
 ## 2026-12-05 – untagged: the Bluetooth link above Tasks
 
 ### Changed
@@ -57,6 +66,14 @@ All notable changes to this project are listed here, newest first.
   waiting part is now `drop()`, shared by both. Checked end to end over TCP in place of
   Bluetooth (sent, no such tab, other AMC not there, the answer line), and RFCOMM channel 7
   listening on Linux; not yet between two computers, nor on Windows.
+
+## 2026-12-05 – v4.22.1: Windows, no conhost.exe left by each Antigravity usage read
+
+Brings the two untagged releases below, since v4.22.0: AMC owns a hidden console, so the
+Antigravity usage read no longer leaves a `conhost.exe` behind every 10 minutes (checked on
+Windows: 4 reads from 02:22 to 02:52, still 1 `conhost.exe`), and each agy call AMC makes is
+written to `amc-web.log`, to tell whether the agy window that flashes up comes from AMC.
+Tagged on `6661b01`; its own CHANGELOG and README still show these as untagged.
 
 ## 2026-12-05 – untagged: AMC's agy calls written to amc-web.log (issue #6)
 
