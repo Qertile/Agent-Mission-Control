@@ -9,6 +9,7 @@ import re
 import shutil
 import sqlite3
 import subprocess
+import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -294,12 +295,17 @@ def agy_models():
     exe = shutil.which('agy')
     if not exe:
         return []
+    # When AMC runs agy, to match a window seen on screen to it (issue #6).
+    stamp = lambda what: print(f'{datetime.now():%Y-%m-%d %H:%M:%S.%f} agy models: {what}', file=sys.stderr, flush=True)
+    stamp('started')
     try:
         out = subprocess.run([exe, 'models'], capture_output=True, text=True, timeout=30,
                              stdin=subprocess.DEVNULL,
                              creationflags=0x08000000 if os.name == 'nt' else 0).stdout   # CREATE_NO_WINDOW
     except (OSError, subprocess.SubprocessError):
         return []
+    finally:
+        stamp('ended')
     return [line.split('\t')[0] for line in out.splitlines() if '\t' in line]
 
 

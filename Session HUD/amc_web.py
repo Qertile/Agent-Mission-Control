@@ -201,6 +201,8 @@ def agy_usage():
         env.update(TERM='xterm-256color')
     own_console()
     proc = PtyProcess.spawn([exe], cwd=WORK_DIR, env=env, dimensions=(50, 140))
+    # When AMC runs agy, to match a window seen on screen to it (issue #6).
+    print(f'{datetime.now():%Y-%m-%d %H:%M:%S.%f} agy usage read: agy pid {proc.pid}', file=sys.stderr, flush=True)
     out = []
 
     def pump():
@@ -249,6 +251,7 @@ def agy_usage():
             pass
         if WINDOWS:
             free_pty(proc)
+        print(f'{datetime.now():%Y-%m-%d %H:%M:%S.%f} agy usage read: ended', file=sys.stderr, flush=True)
 
 
 def processes():

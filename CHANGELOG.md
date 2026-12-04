@@ -2,6 +2,17 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-05 – untagged: AMC's agy calls written to amc-web.log (issue #6)
+
+### Added
+- Each time AMC runs agy, `Session HUD/amc-web.log` gets a line with the time to the
+  microsecond: `agy usage read: agy pid <pid>` and `agy usage read: ended`, `agy models:
+  started` and `agy models: ended`. A console window titled with agy's path flashed up on
+  Windows and took the focus (issue #6, 01:25:43); its title is agy's, not AMC's
+  `pythonw.exe`, and it came in a run where no console was being made, so it may be agy
+  starting a copy of itself (its updater, say) rather than AMC. Its time against these lines
+  tells which. Checked on Linux with a stand-in agy.
+
 ## 2026-12-05 – untagged: Windows, no conhost.exe left by each Antigravity usage read (issue #6)
 
 ### Fixed
