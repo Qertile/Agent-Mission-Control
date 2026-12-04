@@ -24,6 +24,7 @@ import re
 import secrets
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -37,6 +38,7 @@ import webview
 from webview.dom import DOMEventHandler
 
 import amc_core as core
+import bt_link
 import discuss
 import remote
 from amc_core import (HERE, TASK_DIR, TASKS_PATH, XLSX_PATH, TASKS_SCRIPT, LAUNCHER_DIR, WORK_DIR,
@@ -572,6 +574,7 @@ class Api:
         threading.Thread(target=self._activity_loop, daemon=True).start()
         threading.Thread(target=self._agy_usage_loop, daemon=True).start()
         threading.Thread(target=self._hibernate_loop, daemon=True).start()
+        self._bt_listen()
         threading.Thread(target=self._inbox_loop, daemon=True).start()
         remote.start(self, self._config.get('remote'), os.path.join(HERE, 'web'))
         self._remote_on = bool((self._config.get('remote') or {}).get('token'))
@@ -2356,6 +2359,8 @@ class Api:
             sender = self._tab_of(int(msg.get('pid') or 0))
             if not text:
                 err = 'empty message'
+            elif msg.get('bt'):
+                err = self._bt_send(to, text, sender)
             elif sender and sender == to:
                 err = 'that is this session'
             else:
@@ -2368,6 +2373,35 @@ class Api:
             os.remove(path)
         except OSError:
             pass
+
+    def _bt_send(self, to, text, sender):
+        """bt_send.py: the message over Bluetooth to the other computer's AMC (bt_link)."""
+        peer = (self._config.get('bluetooth') or {}).get('peer')
+        if not peer:
+            return 'no Bluetooth peer: set "bluetooth": {"peer": "<address>"} in Session HUD/hud-config.json'
+        return bt_link.ask(peer, {'to': to, 'text': text, 'from': sender or 'a session',
+                                  'device': socket.gethostname()},
+                           (self._config.get('bluetooth') or {}).get('channel', bt_link.CHANNEL))
+
+    def _bt_deliver(self, msg):
+        """A message from the other computer's AMC, typed into the tab it names, headed with
+        who sent it and the command to answer it with."""
+        to, text = str(msg.get('to', '')), str(msg.get('text', '')).strip()
+        if not text:
+            return 'empty message'
+        sender, device = str(msg.get('from') or 'a session'), str(msg.get('device') or 'the other computer')
+        reply = f'python "{os.path.join(HERE, "bt_send.py")}" "{sender}" "<answer>"'
+        return self.send(to, f'[message from {sender} on {device} via bt_send; answer with: {reply}] {text}')
+
+    def _bt_listen(self):
+        """Listens for the other computer's AMC, when hud-config.json names it."""
+        conf = self._config.get('bluetooth') or {}
+        if not conf.get('peer') or '--shell' in sys.argv:
+            return
+        try:
+            bt_link.serve(conf['peer'], self._bt_deliver, conf.get('channel', bt_link.CHANNEL))
+        except OSError as e:
+            print(f'bluetooth: cannot listen: {e}', file=sys.stderr, flush=True)
 
     def _tab_of(self, pid):
         """The name of the tab whose process `pid` runs under, or None."""

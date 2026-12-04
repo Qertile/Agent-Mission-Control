@@ -23,13 +23,19 @@ def main():
     if len(sys.argv) != 3 or not sys.argv[2].strip():
         print(__doc__.strip().splitlines()[2].strip(), file=sys.stderr)
         return 2
+    return drop({'to': sys.argv[1], 'text': sys.argv[2]})
+
+
+def drop(msg, wait=WAIT):
+    """Leaves `msg` for the running AMC and waits for its answer (bt_send.py uses it too).
+    Prints "sent" or what went wrong; returns the exit code."""
     os.makedirs(INBOX, exist_ok=True)
     name = uuid.uuid4().hex
     path, done = os.path.join(INBOX, name + '.json'), os.path.join(INBOX, name + '.done')
     with open(path + '.tmp', 'w', encoding='utf-8') as f:
-        json.dump({'to': sys.argv[1], 'text': sys.argv[2], 'pid': os.getpid()}, f)
+        json.dump({**msg, 'pid': os.getpid()}, f)
     os.replace(path + '.tmp', path)        # AMC never reads half a file
-    end = time.time() + WAIT
+    end = time.time() + wait
     while time.time() < end:
         if os.path.exists(done):
             time.sleep(0.1)
@@ -44,7 +50,7 @@ def main():
         os.remove(path)
         print('AMC is not running (nothing picked up the message)', file=sys.stderr)
     except OSError:
-        print(f'no answer from AMC in {WAIT} s (it may still be sent)', file=sys.stderr)
+        print(f'no answer from AMC in {wait} s (it may still be sent)', file=sys.stderr)
     return 1
 
 

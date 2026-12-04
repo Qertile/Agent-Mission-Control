@@ -2,6 +2,19 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-05 – untagged: messages to the other computer's AMC over Bluetooth
+
+### Added
+- `Session HUD/bt_send.py "<tab name>" "<message>"`: a session messages a tab of the AMC on
+  another computer, over Bluetooth RFCOMM (channel 7). This AMC sends it (`bt_link.py`), the AMC
+  there types it into that tab, waking it first, headed `[message from <tab> on <computer> via
+  bt_send; answer with: python "<its bt_send.py>" "<tab>" "<answer>"]`, and `sent` or what went
+  wrong comes back. Set the other computer's address in `hud-config.json`, `"bluetooth": {"peer":
+  "<address>"}`, on both, after pairing them. Only that address may connect. `amc_send.py`'s
+  waiting part is now `drop()`, shared by both. Checked end to end over TCP in place of
+  Bluetooth (sent, no such tab, other AMC not there, the answer line), and RFCOMM channel 7
+  listening on Linux; not yet between two computers, nor on Windows.
+
 ## 2026-12-05 – untagged: AMC's agy calls written to amc-web.log (issue #6)
 
 ### Added

@@ -435,6 +435,16 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   with the reason under the Session Monitor, a session that is busy or waiting, ticked *Keep
   awake*, or running a command it started. *Terminate* on a session that is busy or waiting
   asks first in the menu: click it again to end it.
+- **Messages to the other computer's AMC, over Bluetooth:** with an AMC on each of two
+  computers, a session on one can message a tab on the other:
+  `python3 "Session HUD/bt_send.py" "<tab name there>" "<message>"` (prints `sent` or what went
+  wrong). It goes through this AMC, Bluetooth RFCOMM channel 7, and the other AMC, which types
+  it into that tab (waking it first), headed with the sending tab, its computer and the full
+  command to answer with. Setup: pair the two computers in the system, put the other one's
+  Bluetooth address in each `Session HUD/hud-config.json` as
+  `"bluetooth": {"peer": "AA:BB:CC:DD:EE:FF"}` (`"channel"` changes the channel), and restart
+  AMC. Only that address may connect; what it sends is typed into a session, so keep it off
+  with strangers near.
 - **Session list:** double-click a session to show its tab (a session with no terminal,
   such as a scheduled `claude -p` job, says it is a background job). Right-click for Copy,
   Copy all rows, Open on start, Terminate, Fork and Model; right-clicking a tab in the tab bar
@@ -1006,6 +1016,13 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   休眠，在 Session Monitor 它那一列按右鍵 → *Hibernate*；選了好幾列時，能休眠的會一起休眠。在跑、在等你
   回答、勾了 *Keep awake*、或還有它啟動的指令在跑的 session 會跳過，原因寫在 Session Monitor 下方。
   對在跑或在等你回答的 session 按 *Terminate*，選單會先問一次：再按一次才會結束它。
+- **透過藍牙傳訊息到另一台電腦的 AMC**：兩台各跑一個 AMC 時，一台的 session 可以傳訊息到另一台的分頁：
+  `python3 "Session HUD/bt_send.py" "<另一台的分頁名稱>" "<訊息>"`（會印出 `sent` 或失敗原因）。
+  訊息會經過這台的 AMC、藍牙 RFCOMM 頻道 7，到另一台的 AMC，由它打進那個分頁（休眠中會先叫醒），
+  開頭寫著寄件的分頁、電腦和回覆用的完整指令，所以對方照著跑就能回覆。設定：兩台先在系統裡配對，再在各自
+  的 `Session HUD/hud-config.json` 寫上對方的藍牙位址 `"bluetooth": {"peer": "AA:BB:CC:DD:EE:FF"}`
+  （頻道可用 `"channel"` 改），然後重開 AMC。只接受那個位址連進來；收到的文字會打進那個 session，
+  所以不要在有陌生人靠近的地方開著。
 - **Session 清單**：雙擊 session 會切到它的分頁（沒有終端機的 session，例如排程跑的
   `claude -p`，會顯示它是背景工作）。右鍵有 Copy、Copy all rows、
   Open on start、Terminate、Fork、Model；在分頁列的分頁上按右鍵，也會跳出同一個選單。上下拖曳 session 可以調整順序，順序存進 `agents.json`，

@@ -1,0 +1,91 @@
+"""The Bluetooth link between two computers' AMCs, for their sessions to message each other.
+
+Each AMC listens on an RFCOMM channel (CHANNEL, or "channel" in hud-config.json) and takes
+connections only from the paired computer named in hud-config.json:
+
+    "bluetooth": {"peer": "AA:BB:CC:DD:EE:FF"}
+
+A message is one line of JSON each way: {"to", "text", "from", "device"} in, {"error"} back,
+once the receiving AMC has typed it into its tab (amc_web.py, Api.send) or failed to.
+bt_send.py hands a message to this computer's AMC, which sends it with ask().
+"""
+
+import json
+import socket
+import threading
+
+CHANNEL = 7
+WAIT = 150          # the other AMC may wake a hibernating tab first: up to 90 s for its prompt
+LIMIT = 1_000_000   # bytes of one message line
+
+
+def _family():
+    if not hasattr(socket, 'AF_BLUETOOTH'):
+        raise OSError('this Python has no Bluetooth sockets')
+    return socket.AF_BLUETOOTH, socket.SOCK_STREAM, socket.BTPROTO_RFCOMM
+
+
+def _read_line(sock):
+    data = b''
+    while not data.endswith(b'\n'):
+        chunk = sock.recv(65536)
+        if not chunk:
+            break
+        data += chunk
+        if len(data) > LIMIT:
+            raise ValueError('message too long')
+    return json.loads(data.decode('utf-8'))
+
+
+def _write_line(sock, obj):
+    sock.sendall(json.dumps(obj).encode('utf-8') + b'\n')
+
+
+def serve(peer, deliver, channel=CHANNEL, family=None, address=None):
+    """Listens for the other AMC on its own thread. deliver(msg) types the message in and
+    returns None or what went wrong, which goes back to the sender. A connection from any
+    other device is closed unread. `family` and `address` are for tests."""
+    fam = family or _family()
+    server = socket.socket(*fam)
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    server.bind(address or (getattr(socket, 'BDADDR_ANY', '00:00:00:00:00:00'), channel))
+    server.listen(2)
+
+    def handle(conn, addr):
+        with conn:
+            if family is None and str(addr[0]).upper() != peer.upper():
+                return
+            try:
+                msg = _read_line(conn)
+                err = deliver(msg)
+            except (OSError, ValueError) as e:
+                err = f'bad message: {e}'
+            try:
+                _write_line(conn, {'error': err})
+            except OSError:
+                pass
+
+    def loop():
+        while True:
+            try:
+                conn, addr = server.accept()
+            except OSError:
+                return
+            threading.Thread(target=handle, args=(conn, addr), daemon=True).start()
+    threading.Thread(target=loop, daemon=True).start()
+    return server
+
+
+def ask(peer, msg, channel=CHANNEL, family=None, address=None):
+    """Sends `msg` to the other AMC and waits for its answer: None, or what went wrong."""
+    try:
+        with socket.socket(*(family or _family())) as sock:
+            sock.settimeout(20)
+            sock.connect(address or (peer, channel))
+            sock.settimeout(WAIT)
+            _write_line(sock, msg)
+            return _read_line(sock).get('error')
+    except socket.timeout:
+        return 'no answer over Bluetooth (is the other computer on, with AMC running, in range?)'
+    except (OSError, ValueError) as e:
+        return f'Bluetooth: {e}'
