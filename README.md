@@ -442,10 +442,11 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   it into that tab (waking it first), headed with the sending tab, its computer and the full
   command to answer with. Setup: pair the two computers in the system, put the other one's
   Bluetooth address in each `Session HUD/hud-config.json` as
-  `"bluetooth": {"peer": "AA:BB:CC:DD:EE:FF", "channel": 7, "peerChannel": 8}`, and restart AMC.
-  The two listen on different channels (`"channel"`) and send to each other's (`"peerChannel"`),
-  crosswise: 7 and 8 on one, 8 and 7 on the other, since Windows cannot send to the channel it
-  listens on itself. Only that address may connect; what it sends is typed into a session, so keep it off
+  `"bluetooth": {"peer": "AA:BB:CC:DD:EE:FF", "channel": 11, "peerChannel": 8}`, and restart AMC.
+  `"channel"` is where this computer listens and `"peerChannel"` where the other does, so they
+  are set crosswise: 11 and 8 on one, 8 and 11 on the other (the pair that works between Linux
+  and Windows). Avoid channel 7: Windows connecting to it on Linux failed (WinError 10048) for a
+  reason not yet known. Only that address may connect; what it sends is typed into a session, so keep it off
   with strangers near.
 - **Session list:** double-click a session to show its tab (a session with no terminal,
   such as a scheduled `claude -p` job, says it is a background job). Right-click for Copy,
@@ -1022,9 +1023,10 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   `python3 "Session HUD/bt_send.py" "<另一台的分頁名稱>" "<訊息>"`（會印出 `sent` 或失敗原因）。
   訊息會經過這台的 AMC、藍牙 RFCOMM 頻道 7，到另一台的 AMC，由它打進那個分頁（休眠中會先叫醒），
   開頭寫著寄件的分頁、電腦和回覆用的完整指令，所以對方照著跑就能回覆。設定：兩台先在系統裡配對，再在各自
-  的 `Session HUD/hud-config.json` 寫上 `"bluetooth": {"peer": "<對方的藍牙位址>", "channel": 7, "peerChannel": 8}`，
-  然後重開 AMC。兩台要在不同頻道監聽（`"channel"`），並送到對方的頻道（`"peerChannel"`），交叉設定：一台 7 和 8，
-  另一台 8 和 7，因為 Windows 不能送到自己正在監聽的頻道。只接受那個位址連進來；收到的文字會打進那個 session，
+  的 `Session HUD/hud-config.json` 寫上 `"bluetooth": {"peer": "<對方的藍牙位址>", "channel": 11, "peerChannel": 8}`，
+  然後重開 AMC。`"channel"` 是這台等連線的頻道，`"peerChannel"` 是對方等連線的頻道，所以兩台交叉設定：一台 11
+  和 8，另一台 8 和 11（Linux 和 Windows 之間實測可用的組合）。不要用頻道 7：Windows 連到 Linux 的 7 會出現
+  WinError 10048，原因還不知道。只接受那個位址連進來；收到的文字會打進那個 session，
   所以不要在有陌生人靠近的地方開著。
 - **Session 清單**：雙擊 session 會切到它的分頁（沒有終端機的 session，例如排程跑的
   `claude -p`，會顯示它是背景工作）。右鍵有 Copy、Copy all rows、

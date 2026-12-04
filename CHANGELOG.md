@@ -2,6 +2,17 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-05 – untagged: Bluetooth works both ways (Linux 11 / 8, Windows 8 / 11)
+
+### Fixed
+- The note below had the cause wrong. With Windows listening on 8 and sending to Linux's 7,
+  Windows still got WinError 10048, while it reached Linux's 8 and 11; nothing but AMC was on
+  Linux's 7. Why channel 7 fails from Windows is not known. Linux now listens on 11: both
+  directions worked (2026-12-05, a message each way between the two AMC CDC tabs), with Linux
+  `"channel": 11, "peerChannel": 8` and Windows `"channel": 8, "peerChannel": 11`. README and
+  `bt_link.py` now give that pair and say to avoid 7. Separate listen and send channels are
+  still what makes the pair possible.
+
 ## 2026-12-05 – untagged: Bluetooth, each computer on its own channel
 
 ### Fixed

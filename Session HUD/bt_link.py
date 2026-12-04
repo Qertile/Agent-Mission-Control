@@ -3,11 +3,13 @@
 Each AMC listens on an RFCOMM channel (CHANNEL, or "channel" in hud-config.json) and takes
 connections only from the paired computer named in hud-config.json:
 
-    "bluetooth": {"peer": "AA:BB:CC:DD:EE:FF", "channel": 7, "peerChannel": 8}
+    "bluetooth": {"peer": "AA:BB:CC:DD:EE:FF", "channel": 11, "peerChannel": 8}
 
-The two must listen on different channels: Windows refuses to connect out to the channel it
-listens on itself (WinError 10048, address in use), so "peerChannel", the one the other
-computer listens on, is set on each, crosswise (7 and 8). It defaults to "channel".
+"channel" is the one this computer listens on, "peerChannel" the one the other listens on
+(it defaults to "channel"), so each is the other's crosswise. Working pair (2026-12-05): Linux
+11 / 8, Windows 8 / 11. Windows connecting to Linux's channel 7 failed with WinError 10048
+(address in use) whatever Windows listened on, with nothing but AMC on Linux's 7; why is not
+known, so 7 is better left out.
 
 A message is one line of JSON each way: {"to", "text", "from", "device"} in, {"error"} back,
 once the receiving AMC has typed it into its tab (amc_web.py, Api.send) or failed to.
