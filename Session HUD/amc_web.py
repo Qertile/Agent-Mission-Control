@@ -2381,7 +2381,7 @@ class Api:
             return 'no Bluetooth peer: set "bluetooth": {"peer": "<address>"} in Session HUD/hud-config.json'
         return bt_link.ask(peer, {'to': to, 'text': text, 'from': sender or 'a session',
                                   'device': socket.gethostname()},
-                           (self._config.get('bluetooth') or {}).get('channel', bt_link.CHANNEL))
+                           bt_link.peer_channel(self._config.get('bluetooth') or {}))
 
     def _bt_deliver(self, msg):
         """A message from the other computer's AMC, typed into the tab it names, headed with

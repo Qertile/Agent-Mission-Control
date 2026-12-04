@@ -3,7 +3,11 @@
 Each AMC listens on an RFCOMM channel (CHANNEL, or "channel" in hud-config.json) and takes
 connections only from the paired computer named in hud-config.json:
 
-    "bluetooth": {"peer": "AA:BB:CC:DD:EE:FF"}
+    "bluetooth": {"peer": "AA:BB:CC:DD:EE:FF", "channel": 7, "peerChannel": 8}
+
+The two must listen on different channels: Windows refuses to connect out to the channel it
+listens on itself (WinError 10048, address in use), so "peerChannel", the one the other
+computer listens on, is set on each, crosswise (7 and 8). It defaults to "channel".
 
 A message is one line of JSON each way: {"to", "text", "from", "device"} in, {"error"} back,
 once the receiving AMC has typed it into its tab (amc_web.py, Api.send) or failed to.
@@ -17,6 +21,11 @@ import threading
 CHANNEL = 7
 WAIT = 150          # the other AMC may wake a hibernating tab first: up to 90 s for its prompt
 LIMIT = 1_000_000   # bytes of one message line
+
+
+def peer_channel(conf):
+    """The channel the other computer listens on (hud-config.json "bluetooth")."""
+    return conf.get('peerChannel', conf.get('channel', CHANNEL))
 
 
 def _family():

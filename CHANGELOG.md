@@ -2,6 +2,17 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-05 – untagged: Bluetooth, each computer on its own channel
+
+### Fixed
+- `bt_send.py` from Windows failed with `WinError 10048` (address in use): Windows refuses to
+  connect out to the RFCOMM channel it listens on itself, and both AMCs used channel 7 both
+  ways. `"channel"` in `hud-config.json` is now only the one this computer listens on, and the
+  new `"peerChannel"` the one the other listens on (it defaults to `"channel"`): set them
+  crosswise, 7 and 8 on one, 8 and 7 on the other. Linux to Windows on channel 7 worked; Windows
+  to a Linux listener on channel 8 worked (WinError 10048 gone). Both directions with the new
+  settings not yet tried.
+
 ## 2026-12-05 – untagged: messages to the other computer's AMC over Bluetooth
 
 ### Added
