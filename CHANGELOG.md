@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-05 – untagged: the Bluetooth link above Tasks
+
+### Changed
+- The Bluetooth link picture moved from the tab bar to its own strip above Tasks, at the top
+  of the left column (hidden with that column by ⇔). Checked in a WebKitGTK test page.
+
 ## 2026-12-05 – untagged: the Bluetooth link drawn in the tab bar
 
 ### Added

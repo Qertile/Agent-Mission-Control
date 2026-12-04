@@ -194,11 +194,12 @@
   #tab-tools { margin-left: auto; display: flex; flex-shrink: 0; position: sticky; right: 0; background: var(--bar); }
   #tab-tools > div { padding: 0 10px; cursor: pointer; color: var(--desc); font-size: 24px; line-height: 30px; }
   #tab-tools > div:hover, body.wide #wide-btn { color: var(--accent); }
-  /* The other computer's AMC over Bluetooth (bt_send.py): this computer on the left, the
+  /* Above Tasks, the other computer's AMC over Bluetooth (bt_send.py): this computer on the left, the
      other on the right, the line between coloured by how the latest message went, and a
      breathing dashed arrow each way a message is on its way; the list on hover. */
-  #tab-tools > #bt-mark { font-size: 12px; cursor: default; white-space: nowrap; color: var(--desc);
-                          display: flex; align-items: center; gap: 6px; padding: 0 8px; }
+  #bt-mark { font-size: 12px; cursor: default; white-space: nowrap; overflow: hidden; color: var(--desc);
+             display: flex; align-items: center; gap: 6px; padding: 3px 8px; background: var(--bar);
+             border-bottom: 1px solid var(--bg); }
   #bt-mark svg { display: block; overflow: visible; }
   #bt-mark .pc { fill: none; stroke: var(--desc); stroke-width: 1.5; }
   #bt-mark .link { stroke-width: 2; }
@@ -384,6 +385,7 @@
 </head>
 <body>
 <div class="col">
+  <div id="bt-mark" style="display:none"></div>
   <div class="head" id="task-head">Tasks<span id="task-hist" class="click" title="history: the finished tasks, with their results"><svg
   width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
   stroke-linecap="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.2V8l2.6 1.8"/></svg></span></div>
@@ -407,7 +409,6 @@
 <div class="col" id="term-col">
   <div id="tabs">
     <div id="tab-tools">
-      <div id="bt-mark" style="display:none"></div>
       <div id="add-tab" title="start a session, or a new one">+</div>
       <div id="wide-btn" title="full width: hide the task and session columns; drag a tab onto a pane's edge to split it">⇔</div>
       <div id="set-btn" title="settings">⚙</div></div></div>
