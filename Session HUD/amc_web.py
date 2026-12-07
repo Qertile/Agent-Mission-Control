@@ -2521,22 +2521,27 @@ class Api:
             print(f'bluetooth: cannot listen: {e}', file=sys.stderr, flush=True)
 
     def _bt_view(self):
-        """The tab bar's ⇄ mark: None without a Bluetooth peer in hud-config.json, else
-        whether this AMC listens, the channels, the other computer's name once known, and
-        the latest messages each way, newest first."""
+        """The link above Tasks: None with no other computer set (Tailscale or Bluetooth), else
+        whether this AMC listens for it (over Bluetooth, or with Tailscale only, its remote
+        access), the channels, the other computer's name once known, and the latest messages
+        each way, newest first."""
         conf = self._config.get('bluetooth') or {}
-        if not conf.get('peer'):
+        net = (self._config.get('peer') or {}).get('address')
+        if not conf.get('peer') and not net:
             return None
-        listening = getattr(self, '_bt_listening', None)
+        if conf.get('peer'):
+            listening = getattr(self, '_bt_listening', None)
+        else:
+            listening = True if getattr(self, '_remote_on', False) else 'remote access is off'
+
         # An arrow while a message is on its way, and for 3 s after, so a quick one still shows
         # (the page asks once a second).
         recent = lambda way: bt_link.moving[way] > 0 or any(
             e['way'] == way and time.time() - e['at'] < 3 for e in list(bt_link.events))
         # How the latest message went, or before any, the way bt_send.py tries first.
         events = list(bt_link.events)
-        via = events[-1]['via'] if events else (
-            'Tailscale' if (self._config.get('peer') or {}).get('address') else 'Bluetooth')
-        return {'peer': conf['peer'], 'name': bt_link.peer_name['name'], 'host': socket.gethostname(), 'via': via,
+        via = events[-1]['via'] if events else ('Tailscale' if net else 'Bluetooth')
+        return {'peer': conf.get('peer'), 'address': net, 'name': bt_link.peer_name['name'], 'host': socket.gethostname(), 'via': via,
                 'sending': recent('out'), 'receiving': recent('in'),
                 'listening': listening is True,
                 'listenError': listening if isinstance(listening, str) else None,

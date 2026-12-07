@@ -2840,7 +2840,7 @@ function drawBt(bt) {
   const [color, state] = !bt.listening ? ['var(--grey)', `not listening: ${bt.listenError || 'not started'}`]
     : !last ? ['var(--wait)', 'listening, no message yet']
     : last.error ? ['var(--red)', 'the latest message failed'] : ['var(--idle)', 'the latest message went through'];
-  const name = bt.name || bt.peer;
+  const name = bt.name || bt.address || bt.peer;
   el.classList.toggle('off', !bt.listening);
   el.classList.toggle('sending', !!bt.sending);
   el.classList.toggle('receiving', !!bt.receiving);
@@ -2852,8 +2852,9 @@ function drawBt(bt) {
   via.title = `over ${bt.via}`;
   el.title = [`${bt.host} (this computer) ⇄ ${name}: ${state}`,
               `${bt.events.length ? 'the latest message went' : 'the first message will try'} over ${bt.via}`,
-              `Bluetooth: ${bt.peer}`,
-              `this computer listens on channel ${bt.channel}; sends to its channel ${bt.peerChannel}`, '',
+              ...(bt.address ? [`Tailscale: ${bt.address}`] : []),
+              ...(bt.peer ? [`Bluetooth: ${bt.peer}`,
+                             `this computer listens on channel ${bt.channel}; sends to its channel ${bt.peerChannel}`] : []), '',
               ...bt.events.map(e => `${e.at}  ${e.way === 'in' ? '←' : '→'} ${e.tab}  ${e.via}  ${e.error || 'ok'}`)].join('\n');
 }
 

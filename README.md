@@ -467,7 +467,8 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   one paste it under *Its token* with this computer's Tailscale address, then *Save*. Both are kept in
   `hud-config.json` as `"peer"` (never committed). The token gives full control of the AMC it
   belongs to: after *New token* on one computer, paste the new one on the other. The message is
-  headed `via bt_send (Tailscale)` or `(Bluetooth)`, and the link above Tasks shows both.
+  headed `via bt_send (Tailscale)` or `(Bluetooth)`, and the link above Tasks shows both. It shows with
+  Tailscale alone too, grey while this computer's remote access is off (no messages can come in).
 - **Session list:** double-click a session to show its tab (a session with no terminal,
   such as a scheduled `claude -p` job, says it is a background job). Right-click for Copy,
   Copy all rows, Open on start, Terminate, Fork and Model; right-clicking a tab in the tab bar
@@ -1063,7 +1064,7 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   設定方式（兩台各做一次）：打開 remote access，按 *Copy this computer's token*，到另一台的 *Its token* 貼上，
   並填這台的 Tailscale 位址，按 *Save*。兩者存在 `hud-config.json` 的 `"peer"`（不會 commit）。拿到 token 就能完全控制那台
   AMC：某一台按了 *New token*，要把新的貼到另一台。訊息開頭會寫 `via bt_send (Tailscale)` 或 `(Bluetooth)`，
-  Tasks 上方的連線圖兩種都會顯示。
+  Tasks 上方的連線圖兩種都會顯示。只設 Tailscale 也會顯示；這台的 remote access 關著時是灰色（對方的訊息進不來）。
 - **Session 清單**：雙擊 session 會切到它的分頁（沒有終端機的 session，例如排程跑的
   `claude -p`，會顯示它是背景工作）。右鍵有 Copy、Copy all rows、
   Open on start、Terminate、Fork、Model；在分頁列的分頁上按右鍵，也會跳出同一個選單。上下拖曳 session 可以調整順序，順序存進 `agents.json`，

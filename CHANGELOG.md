@@ -2,6 +2,16 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-07 – untagged: the link above Tasks with Tailscale alone
+
+### Fixed
+- The link above Tasks did not show on a computer set for Tailscale only (no `"bluetooth"` in
+  `hud-config.json`), as on the Windows computer here. It shows when either is set: with
+  Tailscale alone, the other's Tailscale address until a message brings its name, grey (with
+  "remote access is off") while this computer's remote access is off, and the hover lists only
+  the ways that are set. Checked with the four settings (none, Tailscale with remote access on
+  and off, Bluetooth only).
+
 ## 2026-12-07 – v5.2.1: the link above Tasks names the way, Tailscale or Bluetooth
 
 ### Changed
