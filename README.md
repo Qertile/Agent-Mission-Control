@@ -547,7 +547,9 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   `⚙` → *Session Monitor* (under Show; Office only) hides or shows the Session Monitor column; the
   panes take its room, and the choice is kept.
 - **Keys:** Ctrl+Tab / Ctrl+Shift+Tab switch to the next / previous tab; the mouse
-  wheel over the tab bar scrolls it.
+  wheel over the tab bar scrolls it. **Mouse gesture** (as in Vivaldi): hold the right button
+  and turn the wheel, down for the next tab, up for the previous, anywhere in the window. The
+  right-click menu then shows when the button comes up, and not at all when the wheel turned.
 - **Font size:** `⚙` → *Font size* − / + (9 to 24), or Ctrl+Shift+= / Ctrl+Shift+- and
   Ctrl+Shift+0 for 14, sets the terminals' text size; it is kept for next time.
 - **Heights:** drag the bar under the usage to give it more or less room than the session
@@ -1111,6 +1113,8 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
 - **欄寬**：拖動三欄之間的分隔線可以調整寬度，寬度會記住。`⚙` → *Session Monitor*（在 Show 下面，只用於 Office）可以隱藏或顯示
   Session Monitor 欄，隱藏時終端機補滿它的位置，選擇會記住。
 - **按鍵**：Ctrl+Tab／Ctrl+Shift+Tab 切到下一個／上一個分頁；滑鼠滾輪在分頁列上可以左右捲動。
+  **滑鼠手勢**（跟 Vivaldi 一樣）：按住右鍵再滾滾輪，往下是下一個分頁、往上是上一個，視窗裡哪裡都可以。
+  右鍵選單因此改成放開右鍵時才出現；有滾滾輪就不出現。
 - **字體大小**：`⚙` → *Font size* 的 −／+（9 到 24），或 Ctrl+Shift+=／Ctrl+Shift+-，Ctrl+Shift+0 恢復成 14，
   可以調整終端機的字體大小，會記住。
 - **高度**：拖動用量下面的分隔條，可以調整用量和 Session 清單各佔多少；Session Monitor 停靠在任務下面時，

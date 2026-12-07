@@ -2,6 +2,20 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-07 – untagged: hold the right button and turn the wheel to switch tabs
+
+### Added
+- A mouse gesture, as in Vivaldi: with the right button held, the wheel goes to the next tab
+  (down) or the previous (up), in tab bar order, skipping hidden and hibernating tabs as
+  Ctrl+Tab does. It works anywhere in the window; the terminal under the mouse does not
+  scroll meanwhile.
+
+### Changed
+- The right-click menus show when the button comes up, and not when the wheel was turned while
+  it was held. WebKitGTK (Linux) sends the menu event on the press, so it is held back until the
+  release; on Windows it comes after the release anyway. Checked with simulated events in a
+  WebKitGTK test page, both orders; not yet with a real mouse.
+
 ## 2026-12-05 – v5.0.0: messages between two computers' AMCs over Bluetooth
 
 Brings the five untagged releases below, since v4.22.1: `Session HUD/bt_send.py`, which sends a
