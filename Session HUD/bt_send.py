@@ -1,9 +1,11 @@
-"""Sends a message to a tab of the AMC on the other computer, over Bluetooth.
+"""Sends a message to a tab of the AMC on the other computer, over Tailscale or Bluetooth.
 
     python "Session HUD/bt_send.py" "<tab name>" "<message>"
 
 The message goes to this computer's AMC (Session HUD/inbox/, as amc_send.py), which sends it
-to the paired computer set in hud-config.json ("bluetooth": {"peer": "<its address>"}). The
+over Tailscale to the computer set in ⚙ → Remote Access → Other computer ("peer" in
+hud-config.json: its address and its remote access token), and over Bluetooth to the paired
+computer ("bluetooth": {"peer": "<its address>"}) when that is not set or not reached. The
 AMC there types it into that tab, waking it first if it is hibernating, headed with who sent
 it and the command to answer with. Prints "sent" or what went wrong; the exit code is 0 only
 when it was sent.

@@ -454,6 +454,14 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   arrow runs right while this computer sends and left while it receives. Hover for the channels
   and the latest 20 messages. Only that address may connect; what it sends is typed into a session, so keep it off
   with strangers near.
+- **Messages to the other computer's AMC, over Tailscale:** the same `bt_send.py` goes over
+  Tailscale first when `⚙` → *Remote Access* → *Other computer* is set, and over Bluetooth only
+  when the other AMC cannot be reached that way. Setup, on each computer: turn remote access
+  on, click *Copy this computer's token*, and on the other one paste it under *Its token* with
+  this computer's Tailscale address, then *Save other computer*. Both are kept in
+  `hud-config.json` as `"peer"` (never committed). The token gives full control of the AMC it
+  belongs to: after *New token* on one computer, paste the new one on the other. The message is
+  headed `via bt_send (Tailscale)` or `(Bluetooth)`, and the link above Tasks shows both.
 - **Session list:** double-click a session to show its tab (a session with no terminal,
   such as a scheduled `claude -p` job, says it is a background job). Right-click for Copy,
   Copy all rows, Open on start, Terminate, Fork and Model; right-clicking a tab in the tab bar
@@ -1040,6 +1048,12 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   失敗時是紅色、還沒有訊息時是黃色，這台沒在監聽時是灰色點線；這台在送時有一條一明一暗的虛線箭頭往右流，在收時
   往左流。滑鼠停在上面會顯示頻道和最近 20 筆訊息。只接受那個位址連進來；收到的文字會打進那個 session，
   所以不要在有陌生人靠近的地方開著。
+- **透過 Tailscale 傳訊息到另一台電腦的 AMC**：同一個 `bt_send.py`，在 `⚙` → *Remote Access* →
+  *Other computer* 設定好之後會先走 Tailscale，連不上對方的 AMC 時才改走藍牙。設定方式（兩台各做一次）：打開
+  remote access，按 *Copy this computer's token*，到另一台的 *Its token* 貼上，並填這台的 Tailscale 位址，按
+  *Save other computer*。兩者存在 `hud-config.json` 的 `"peer"`（不會 commit）。拿到 token 就能完全控制那台
+  AMC：某一台按了 *New token*，要把新的貼到另一台。訊息開頭會寫 `via bt_send (Tailscale)` 或 `(Bluetooth)`，
+  Tasks 上方的連線圖兩種都會顯示。
 - **Session 清單**：雙擊 session 會切到它的分頁（沒有終端機的 session，例如排程跑的
   `claude -p`，會顯示它是背景工作）。右鍵有 Copy、Copy all rows、
   Open on start、Terminate、Fork、Model；在分頁列的分頁上按右鍵，也會跳出同一個選單。上下拖曳 session 可以調整順序，順序存進 `agents.json`，

@@ -2,6 +2,28 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-07 – untagged: messages to the other computer's AMC over Tailscale, Bluetooth as the fallback
+
+### Added
+- `bt_send.py` goes over Tailscale first when `⚙` → *Remote Access* → *Other computer* is set
+  (its Tailscale address and its remote access token, pasted by hand, kept as `"peer"` in
+  `hud-config.json`), to the other AMC's phone page server (`/api/peer-message`, port 8770,
+  the token as `X-AMC-Token`). It falls back to Bluetooth when the other AMC cannot be reached:
+  not answering within 10 s, refusing the connection or the token, or too old for this. An
+  answer from it, such as no tab of that name, comes back as it is, without trying Bluetooth.
+  The tab is named, and woken first if it is hibernating, as with Bluetooth.
+- *Remote Access* has *Copy this computer's token*, to paste on the other computer, and the
+  other computer's address and token fields (the token field empty keeps the one saved; both
+  empty forget it).
+
+### Changed
+- The header of a message from the other computer says how it came: `via bt_send (Tailscale)`
+  or `via bt_send (Bluetooth)`. Messages over Tailscale count in the link above Tasks too,
+  marked `(Tailscale)` in its list.
+- Checked on one computer, two stand-in AMCs on 127.0.0.1 with the real server: delivered with
+  the header, an unknown tab, a wrong token, nobody there with and without Bluetooth, and
+  nothing set. Not yet between the two computers.
+
 ## 2026-12-07 – untagged: hold the right button and turn the wheel to switch tabs
 
 ### Added

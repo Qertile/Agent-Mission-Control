@@ -14,6 +14,7 @@ import json
 import mimetypes
 import os
 import re
+import socket
 import tempfile
 from datetime import datetime
 from urllib.parse import quote, unquote
@@ -378,6 +379,9 @@ def handler(api, conf, web_dir):
             if self.path == '/api/task-send':
                 text = str(body.get('text', '')).strip()
                 return self.reply(200, {'error': api.send('Task Reminder', text) if text else 'empty'})
+            if self.path == '/api/peer-message':  # bt_send.py on the other computer, over Tailscale
+                return self.reply(200, {'error': api._peer_deliver(body, 'Tailscale'),
+                                        'device': socket.gethostname()})
             if self.path == '/api/send':
                 text = str(body.get('text', '')).strip()
                 err = api._remote_send(tid, text) if text else 'empty'

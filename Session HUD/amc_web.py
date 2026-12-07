@@ -17,6 +17,7 @@ pywebview pywinpty), and openpyxl for the task statuses.
 """
 
 import base64
+import http.client
 import json
 import os
 import random
@@ -893,7 +894,10 @@ class Api:
         ip = remote.tailscale_ip() if installed else None
         conf = self._config.get('remote') or {}
         on = bool(conf.get('token')) and getattr(self, '_remote_on', False)
-        out = {'installed': installed, 'ip': ip, 'on': on, 'phone': '', 'desktop': ''}
+        peer = self._config.get('peer') or {}
+        out = {'installed': installed, 'ip': ip, 'on': on, 'phone': '', 'desktop': '',
+               'token': conf.get('token', '') if on else '',
+               'peer': {'address': peer.get('address', ''), 'token': bool(peer.get('token'))}}
         if on and ip:
             host = conf.get('host') or ip
             out['phone'] = f"http://{host}:{conf.get('port') or remote.PORT}/#t={conf['token']}"
@@ -962,6 +966,30 @@ class Api:
             f.write('\n')
         os.replace(path + '.tmp', path)
         conf['token'] = token
+        return self.remote_access()
+
+    def set_peer(self, address, token):
+        """⚙ → Remote Access → Other computer: its Tailscale address and its remote access token,
+        pasted by hand, kept as "peer" in hud-config.json; bt_send.py tries this way first. An
+        empty token keeps the one kept; both empty forget the other computer."""
+        address, token = str(address or '').strip(), str(token or '').strip()
+        path = os.path.join(HERE, 'hud-config.json')
+        config = load_json(path) or {}
+        peer = config.get('peer') or {}
+        if not address and not token:
+            config.pop('peer', None)
+        elif not address or not (token or peer.get('token')):
+            return {'error': 'both its Tailscale address and its token are needed'}
+        else:
+            config['peer'] = {**peer, 'address': address, **({'token': token} if token else {})}
+        with open(path + '.tmp', 'w', encoding='utf-8') as f:
+            json.dump(config, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+        os.replace(path + '.tmp', path)
+        if 'peer' in config:
+            self._config['peer'] = config['peer']
+        else:
+            self._config.pop('peer', None)
         return self.remote_access()
 
     def set_developer_mode(self, on):
@@ -2375,23 +2403,73 @@ class Api:
             pass
 
     def _bt_send(self, to, text, sender):
-        """bt_send.py: the message over Bluetooth to the other computer's AMC (bt_link)."""
-        peer = (self._config.get('bluetooth') or {}).get('peer')
-        if not peer:
-            return 'no Bluetooth peer: set "bluetooth": {"peer": "<address>"} in Session HUD/hud-config.json'
-        return bt_link.ask(peer, {'to': to, 'text': text, 'from': sender or 'a session',
-                                  'device': socket.gethostname()},
-                           bt_link.peer_channel(self._config.get('bluetooth') or {}))
+        """bt_send.py: the message to the other computer's AMC, over Tailscale when ⚙ → Remote
+        Access → Other computer is set, else (or when that one cannot be reached) over
+        Bluetooth (bt_link)."""
+        msg = {'to': to, 'text': text, 'from': sender or 'a session', 'device': socket.gethostname()}
+        bt = self._config.get('bluetooth') or {}
+        failed = None
+        if (self._config.get('peer') or {}).get('address'):
+            err, reached = self._net_send(msg)
+            if reached or not bt.get('peer'):
+                return err
+            failed = err
+        if not bt.get('peer'):
+            return 'no other computer set: ⚙ → Remote Access → Other computer'
+        err = bt_link.ask(bt['peer'], msg, bt_link.peer_channel(bt))
+        return f'{failed}; {err}' if failed and err else err
+
+    def _net_send(self, msg):
+        """The message over Tailscale to the other AMC's phone page server (remote.py,
+        /api/peer-message): (what went wrong or None, whether the other AMC was reached)."""
+        conf = self._config['peer']
+        tab = f"{msg['from']} → {msg['to']} (Tailscale)"
+        err, device, reached = None, None, False
+        bt_link._move('out', 1)
+        try:
+            conn = http.client.HTTPConnection(conf['address'], int(conf.get('port') or remote.PORT), timeout=10)
+            conn.connect()                      # 10 s for an AMC that is off or out of Tailscale
+            conn.sock.settimeout(bt_link.WAIT)  # then as long as Bluetooth waits for the tab
+            conn.request('POST', '/api/peer-message', json.dumps(msg).encode('utf-8'),
+                         {'Content-Type': 'application/json', 'X-AMC-Token': conf.get('token', '')})
+            r = conn.getresponse()
+            if r.status == 403:
+                err = "Tailscale: the other computer's AMC refused the token: paste its token again in ⚙ → Remote Access → Other computer"
+            elif r.status == 404:
+                err = "Tailscale: the other computer's AMC is older than this way of messaging: update it"
+            elif r.status != 200:
+                err = f'Tailscale: HTTP {r.status}'
+            else:
+                answer = json.loads(r.read() or b'{}')
+                err, device, reached = answer.get('error'), answer.get('device'), True
+            conn.close()
+        except (OSError, ValueError) as e:
+            err = f"Tailscale: {e} (is the other computer on, with AMC running and remote access on?)"
+        finally:
+            bt_link._move('out', -1)
+        bt_link._note('out', tab, err, device)
+        return err, reached
 
     def _bt_deliver(self, msg):
-        """A message from the other computer's AMC, typed into the tab it names, headed with
-        who sent it and the command to answer it with."""
+        return self._peer_deliver(msg, 'Bluetooth')
+
+    def _peer_deliver(self, msg, via):
+        """A message from the other computer's AMC (over Bluetooth or Tailscale), typed into the
+        tab it names, headed with who sent it and the command to answer it with."""
         to, text = str(msg.get('to', '')), str(msg.get('text', '')).strip()
         if not text:
             return 'empty message'
         sender, device = str(msg.get('from') or 'a session'), str(msg.get('device') or 'the other computer')
         reply = f'python "{os.path.join(HERE, "bt_send.py")}" "{sender}" "<answer>"'
-        return self.send(to, f'[message from {sender} on {device} via bt_send; answer with: {reply}] {text}')
+        if via == 'Bluetooth':                  # bt_link counts and notes its own
+            return self.send(to, f'[message from {sender} on {device} via bt_send ({via}); answer with: {reply}] {text}')
+        bt_link._move('in', 1)
+        try:
+            err = self.send(to, f'[message from {sender} on {device} via bt_send ({via}); answer with: {reply}] {text}')
+        finally:
+            bt_link._move('in', -1)
+        bt_link._note('in', f'{sender} → {to} (Tailscale)', err, device)
+        return err
 
     def _bt_listen(self):
         """Listens for the other computer's AMC, when hud-config.json names it."""
