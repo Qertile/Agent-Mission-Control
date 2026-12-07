@@ -209,6 +209,7 @@
   #bt-mark.sending .link, #bt-mark.receiving .link { opacity: 0.25; }
   #bt-mark.off .link { stroke-dasharray: 2 3; }
   #bt-mark.off .name { text-decoration: line-through; }
+  #bt-mark .via { color: var(--note); margin-left: -2px; }
   @keyframes bt-flow { to { stroke-dashoffset: -7; } }
   @keyframes bt-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
   #terms { flex: 1; position: relative; min-height: 0; overflow: hidden; }
@@ -2819,7 +2820,7 @@ const BT_PICTURE = `<svg width="92" height="24" viewBox="0 0 92 24">
   <path class="link" d="M25 11.5h42"/>
   <g class="arrow out"><path d="M25 8h36"/><polygon points="61,4.5 67,8 61,11.5"/></g>
   <g class="arrow back"><path d="M67 15h-36"/><polygon points="31,11.5 25,15 31,18.5"/></g>
-</svg><span class="name"></span>`;
+</svg><span class="name"></span><span class="via"></span>`;
 function drawBt(bt) {
   const el = $('bt-mark');
   el.style.display = bt ? '' : 'none';
@@ -2836,9 +2837,12 @@ function drawBt(bt) {
   el.querySelector('.link').style.stroke = color;
   for (const a of el.querySelectorAll('.arrow')) { a.style.stroke = 'var(--accent)'; a.style.fill = 'var(--accent)'; }
   el.querySelector('.name').textContent = name;
-  el.title = [`${bt.host} (this computer) ⇄ ${name} (${bt.peer}) over Bluetooth: ${state}`,
+  el.querySelector('.via').textContent = `· ${bt.via}`;
+  el.title = [`${bt.host} (this computer) ⇄ ${name}: ${state}`,
+              `${bt.events.length ? 'the latest message went' : 'the first message will try'} over ${bt.via}`,
+              `Bluetooth: ${bt.peer}`,
               `this computer listens on channel ${bt.channel}; sends to its channel ${bt.peerChannel}`, '',
-              ...bt.events.map(e => `${e.at}  ${e.way === 'in' ? '←' : '→'} ${e.tab}  ${e.error || 'ok'}`)].join('\n');
+              ...bt.events.map(e => `${e.at}  ${e.way === 'in' ? '←' : '→'} ${e.tab}  ${e.via}  ${e.error || 'ok'}`)].join('\n');
 }
 
 async function refresh() {

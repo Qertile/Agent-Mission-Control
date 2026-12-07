@@ -39,10 +39,10 @@ def _move(way, step):
         moving[way] += step
 
 
-def _note(way, tab, err, device=None):
+def _note(way, tab, err, device=None, via='Bluetooth'):
     if device:
         peer_name['name'] = str(device)
-    events.append({'at': time.time(), 'way': way, 'tab': str(tab or ''), 'error': err})
+    events.append({'at': time.time(), 'way': way, 'tab': str(tab or ''), 'error': err, 'via': via})
 
 
 def peer_channel(conf):

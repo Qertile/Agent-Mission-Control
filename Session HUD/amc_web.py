@@ -2460,7 +2460,7 @@ class Api:
         """The message over Tailscale to the other AMC's phone page server (remote.py,
         /api/peer-message): (what went wrong or None, whether the other AMC was reached)."""
         conf = self._config['peer']
-        tab = f"{msg['from']} → {msg['to']} (Tailscale)"
+        tab = f"{msg['from']} → {msg['to']}"
         err, device, reached = None, None, False
         bt_link._move('out', 1)
         try:
@@ -2484,7 +2484,7 @@ class Api:
             err = f"Tailscale: {e} (is the other computer on, with AMC running and remote access on?)"
         finally:
             bt_link._move('out', -1)
-        bt_link._note('out', tab, err, device)
+        bt_link._note('out', tab, err, device, 'Tailscale')
         return err, reached
 
     def _bt_deliver(self, msg):
@@ -2505,7 +2505,7 @@ class Api:
             err = self.send(to, f'[message from {sender} on {device} via bt_send ({via}); answer with: {reply}] {text}')
         finally:
             bt_link._move('in', -1)
-        bt_link._note('in', f'{sender} → {to} (Tailscale)', err, device)
+        bt_link._note('in', f'{sender} → {to}', err, device, 'Tailscale')
         return err
 
     def _bt_listen(self):
@@ -2532,7 +2532,11 @@ class Api:
         # (the page asks once a second).
         recent = lambda way: bt_link.moving[way] > 0 or any(
             e['way'] == way and time.time() - e['at'] < 3 for e in list(bt_link.events))
-        return {'peer': conf['peer'], 'name': bt_link.peer_name['name'], 'host': socket.gethostname(),
+        # How the latest message went, or before any, the way bt_send.py tries first.
+        events = list(bt_link.events)
+        via = events[-1]['via'] if events else (
+            'Tailscale' if (self._config.get('peer') or {}).get('address') else 'Bluetooth')
+        return {'peer': conf['peer'], 'name': bt_link.peer_name['name'], 'host': socket.gethostname(), 'via': via,
                 'sending': recent('out'), 'receiving': recent('in'),
                 'listening': listening is True,
                 'listenError': listening if isinstance(listening, str) else None,
