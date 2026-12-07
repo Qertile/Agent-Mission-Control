@@ -894,10 +894,11 @@ class Api:
         ip = remote.tailscale_ip() if installed else None
         conf = self._config.get('remote') or {}
         on = bool(conf.get('token')) and getattr(self, '_remote_on', False)
-        peer = self._config.get('peer') or {}
+        peer, bt = self._config.get('peer') or {}, self._config.get('bluetooth') or {}
         out = {'installed': installed, 'ip': ip, 'on': on, 'phone': '', 'desktop': '',
                'token': conf.get('token', '') if on else '',
-               'peer': {'address': peer.get('address', ''), 'token': bool(peer.get('token'))}}
+               'peer': {'address': peer.get('address', ''), 'token': bool(peer.get('token'))},
+               'bluetooth': {k: bt.get(k) for k in ('peer', 'channel', 'peerChannel')}}
         if on and ip:
             host = conf.get('host') or ip
             out['phone'] = f"http://{host}:{conf.get('port') or remote.PORT}/#t={conf['token']}"
@@ -991,6 +992,42 @@ class Api:
         else:
             self._config.pop('peer', None)
         return self.remote_access()
+
+    def set_bluetooth(self, peer, channel, peer_channel):
+        """⚙ → Remote Access → Bluetooth backup: the other computer's Bluetooth address and the
+        channels (this one listens on `channel`, the other on `peer_channel`), kept as
+        "bluetooth" in hud-config.json. An empty address forgets it. Sending follows at once;
+        listening on a new address or channel waits for AMC's restart."""
+        peer = str(peer or '').strip().upper()
+        path = os.path.join(HERE, 'hud-config.json')
+        config = load_json(path) or {}
+        if peer:
+            if not re.fullmatch(r'([0-9A-F]{2}:){5}[0-9A-F]{2}', peer):
+                return {'error': 'a Bluetooth address is six pairs, as AA:BB:CC:DD:EE:FF'}
+            try:
+                channel, peer_channel = int(channel), int(peer_channel)
+            except (TypeError, ValueError):
+                return {'error': 'the channels are numbers, 1 to 30'}
+            if not (1 <= channel <= 30 and 1 <= peer_channel <= 30):
+                return {'error': 'the channels are numbers, 1 to 30'}
+            config['bluetooth'] = {**(config.get('bluetooth') or {}), 'peer': peer,
+                                   'channel': channel, 'peerChannel': peer_channel}
+        else:
+            config.pop('bluetooth', None)
+        with open(path + '.tmp', 'w', encoding='utf-8') as f:
+            json.dump(config, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+        os.replace(path + '.tmp', path)
+        old = self._config.get('bluetooth') or {}
+        if 'bluetooth' in config:
+            self._config['bluetooth'] = config['bluetooth']
+        else:
+            self._config.pop('bluetooth', None)
+        new = self._config.get('bluetooth') or {}
+        out = self.remote_access()
+        if (old.get('peer'), old.get('channel')) != (new.get('peer'), new.get('channel')) and new.get('peer'):
+            out['note'] = 'saved: restart AMC (⚙ → Restart) to listen with it'
+        return out
 
     def set_developer_mode(self, on):
         """⚙ → Developer mode, kept as "developerMode" in hud-config.json (this computer only).

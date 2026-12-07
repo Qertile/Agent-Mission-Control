@@ -375,6 +375,8 @@
   .menu div.peer-row:hover { background: none; color: inherit; }
   .menu .peer-row label { display: block; font-size: 11px; color: var(--desc); }
   .menu .peer-row input { display: block; width: 300px; margin: 2px 0; }
+  .menu .peer-row.bt-ch { display: flex; gap: 12px; }
+  .menu .peer-row.bt-ch input { width: 60px; }
   .menu .err { color: var(--red); cursor: default; padding: 0 10px 3px; font-size: 11px; }
   #cal { position: fixed; z-index: 10; background: var(--bar); border: 1px solid var(--desc); padding: 6px;
          display: none; font-size: 12px; }
@@ -1735,16 +1737,26 @@ async function remoteMenu(st) {
   }
   // bt_send.py to the other computer over Tailscale: its address and token pasted here by hand,
   // and this one's token to paste there.
-  const peer = st.peer || {};
+  // The Bluetooth backup: the other computer's Bluetooth address and the two channels.
+  const peer = st.peer || {}, bt = st.bluetooth || {};
   html += '<hr>' +
-    `<div class="disabled" ${W}>Messages to the other computer's AMC (bt_send.py), over Tailscale, Bluetooth if that fails:</div>` +
+    `<div class="disabled" ${W}>Messages to the other computer's AMC, over Tailscale:</div>` +
     (st.token ? `<div data-copy="${esc(st.token)}" ${W}>🔑 Copy this computer's token, to paste there</div>`
               : `<div class="disabled" ${W}>(turn remote access on here too, for messages from there)</div>`) +
     '<div class="peer-row"><label>Other computer\'s Tailscale address</label>' +
     `<input id="peer-addr" placeholder="100.x.y.z" value="${esc(peer.address || '')}"></div>` +
     '<div class="peer-row"><label>Its token</label>' +
     `<input id="peer-token" type="password" placeholder="${peer.token ? 'kept: paste only to change it' : 'paste from its ⚙ → Remote Access'}"></div>` +
-    '<div data-remote="peer">Save other computer</div>';
+    '<div data-remote="peer">Save</div>' +
+    '<hr>' +
+    `<div class="disabled" ${W}>Bluetooth backup, when Tailscale cannot reach it (pair the two computers first):</div>` +
+    '<div class="peer-row"><label>Other computer\'s Bluetooth address</label>' +
+    `<input id="bt-peer" placeholder="AA:BB:CC:DD:EE:FF" value="${esc(bt.peer || '')}"></div>` +
+    '<div class="peer-row bt-ch"><label>Channel this one listens on' +
+    `<input id="bt-ch" type="number" min="1" max="30" value="${esc(bt.channel || 11)}"></label>` +
+    '<label>the other one listens on' +
+    `<input id="bt-peer-ch" type="number" min="1" max="30" value="${esc(bt.peerChannel || 8)}"></label></div>` +
+    '<div data-remote="bt">Save</div>';
   html += '<hr><div data-remote="check">↻ Check again</div><div class="err" id="remote-msg"></div>';
   m.innerHTML = html;
   const r = $('set-btn').getBoundingClientRect();
@@ -1804,11 +1816,12 @@ $('set-menu').addEventListener('click', e => {
   if (e.target.dataset.remote) {
     const act = e.target.dataset.remote;
     if (act === 'check') { e.stopPropagation(); remoteMenu(); return; }
-    if (act === 'peer') {
+    if (act === 'peer' || act === 'bt') {
       e.stopPropagation();
-      api().set_peer($('peer-addr').value, $('peer-token').value).then(r => {
+      (act === 'peer' ? api().set_peer($('peer-addr').value, $('peer-token').value)
+                      : api().set_bluetooth($('bt-peer').value, $('bt-ch').value, $('bt-peer-ch').value)).then(r => {
         if (r.error) { $('remote-msg').style.color = ''; $('remote-msg').textContent = r.error; return; }
-        remoteMenu(r).then(() => { $('remote-msg').style.color = 'var(--grey)'; $('remote-msg').textContent = 'saved'; });
+        remoteMenu(r).then(() => { $('remote-msg').style.color = 'var(--grey)'; $('remote-msg').textContent = r.note || 'saved'; });
       });
       return;
     }

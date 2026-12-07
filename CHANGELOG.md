@@ -2,6 +2,21 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-07 – v5.2.0: the Bluetooth backup set in Remote Access
+
+### Added
+- `⚙` → *Remote Access* → *Bluetooth backup*: the other computer's Bluetooth address, the
+  channel this one listens on and the one the other listens on, and *Save*, instead of
+  editing `hud-config.json`. The address must be six pairs (AA:BB:CC:DD:EE:FF, saved in
+  capitals) and the channels 1 to 30; an empty address turns the backup off. Sending uses it
+  at once; listening on a new address or channel waits for AMC's restart, which it says.
+
+### Changed
+- *Remote Access* has the Tailscale part and the Bluetooth backup part apart, each with its
+  own *Save* (was *Save other computer*); the heading no longer names `bt_send.py`.
+- Checked: the setting against a stand-in `hud-config.json` (saved, the same again, a bad
+  address, bad channels, only the other's channel, cleared), and the menu drawn in WebKitGTK.
+
 ## 2026-12-07 – v5.1.0: messages over Tailscale, and right button + wheel to switch tabs
 
 Brings the two untagged releases below, since v5.0.0: `bt_send.py` over Tailscale first, with
