@@ -453,7 +453,8 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   are set crosswise: 11 and 8 on one, 8 and 11 on the other (the pair that works between Linux
   and Windows). Avoid channel 7: Windows connecting to it on Linux failed (WinError 10048) for a
   reason not yet known. Above Tasks, two computers (this one on the left) and, after the other's
-  name, the way the latest message went (`· Tailscale` or `· Bluetooth`; before any, the way tried first) show
+  name, an icon for the way the latest message went (a grid of dots for Tailscale, the Bluetooth
+  rune for Bluetooth; before any, the way tried first) show
   the link: the line between them green when the latest message went through, red when it
   failed, yellow before any, grey and dotted when this AMC is not listening; a breathing dashed
   arrow runs right while this computer sends and left while it receives. Hover for the channels
@@ -1052,8 +1053,8 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   `⚙` → *Remote Access* → *Bluetooth backup* 填對方的藍牙位址和兩個頻道，按 *Save*，然後重開 AMC（存在
   `Session HUD/hud-config.json` 的 `"bluetooth": {"peer": "<對方的藍牙位址>", "channel": 11, "peerChannel": 8}`）。`"channel"` 是這台等連線的頻道，`"peerChannel"` 是對方等連線的頻道，所以兩台交叉設定：一台 11
   和 8，另一台 8 和 11（Linux 和 Windows 之間實測可用的組合）。不要用頻道 7：Windows 連到 Linux 的 7 會出現
-  WinError 10048，原因還不知道。Tasks 上方會畫出兩台電腦（左邊是這台），對方名稱後面標著最近一則訊息走的路
-  （`· Tailscale` 或 `· Bluetooth`；還沒有訊息時，標的是會先試的那條）：中間的線在最近一則訊息成功時是綠色、
+  WinError 10048，原因還不知道。Tasks 上方會畫出兩台電腦（左邊是這台），對方名稱後面的圖示是最近一則訊息走的路
+  （點陣是 Tailscale、ᛒ 是藍牙；還沒有訊息時，標的是會先試的那條）：中間的線在最近一則訊息成功時是綠色、
   失敗時是紅色、還沒有訊息時是黃色，這台沒在監聽時是灰色點線；這台在送時有一條一明一暗的虛線箭頭往右流，在收時
   往左流。滑鼠停在上面會顯示頻道和最近 20 筆訊息。只接受那個位址連進來；收到的文字會打進那個 session，
   所以不要在有陌生人靠近的地方開著。

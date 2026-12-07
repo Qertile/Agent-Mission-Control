@@ -5,11 +5,13 @@ All notable changes to this project are listed here, newest first.
 ## 2026-12-07 – v5.2.1: the link above Tasks names the way, Tailscale or Bluetooth
 
 ### Changed
-- After the other computer's name, the link above Tasks shows how the latest message went,
-  `· Tailscale` or `· Bluetooth`; before any message, the way `bt_send.py` tries first
+- After the other computer's name, the link above Tasks shows how the latest message went, as
+  an icon: a grid of dots for Tailscale, the Bluetooth rune for Bluetooth (hover for its name);
+  before any message, the way `bt_send.py` tries first
   (Tailscale when its part of *Remote Access* is set). Its hover list gives each message's way
   in its own column (it was `(Tailscale)` after the tabs), and strikes through only the name
-  when Bluetooth is not listening. Drawn in WebKitGTK: after a Tailscale message, after a
+  when Bluetooth is not listening. (The tag was moved here from `3229e1a`, which showed the way
+  as words.) Drawn in WebKitGTK: after a Tailscale message, after a
   Bluetooth one, and before any.
 
 ## 2026-12-07 – v5.2.0: the Bluetooth backup set in Remote Access
