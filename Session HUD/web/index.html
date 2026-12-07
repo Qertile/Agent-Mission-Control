@@ -2577,10 +2577,19 @@ document.addEventListener('keydown', e => {
 // Right button held, wheel turned: the next / previous tab, as in Vivaldi; down is the next.
 // The right-click menu waits for the button to come up, and shows only when the wheel was
 // not turned: Linux (WebKitGTK) sends contextmenu on the press, so that one is held back and
-// sent again on the release; Windows sends it after the release.
-const rightHold = {down: false, turned: false, menu: null, again: false};
-document.addEventListener('mousedown', e => {
-  if (e.button === 2) Object.assign(rightHold, {down: true, turned: false, menu: null});
+// sent again on the release; Windows sends it after the release. In a terminal the press is
+// held back too, and given to it on the release only when the wheel was not turned: Claude
+// and Codex take the mouse, and a right click there pastes the clipboard.
+const rightHold = {down: false, turned: false, menu: null, again: false, press: null};
+window.addEventListener('mousedown', e => {
+  if (e.button !== 2 || rightHold.again) return;
+  Object.assign(rightHold, {down: true, turned: false, menu: null, press: null});
+  if (e.target.closest && e.target.closest('#terms')) {
+    e.stopPropagation();
+    rightHold.press = {target: e.target, init: {bubbles: true, cancelable: true, view: window, detail: e.detail,
+      button: 2, buttons: e.buttons, screenX: e.screenX, screenY: e.screenY, clientX: e.clientX, clientY: e.clientY,
+      ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey, shiftKey: e.shiftKey}};
+  }
 }, true);
 window.addEventListener('wheel', e => {
   if (!rightHold.down || !e.deltaY) return;
@@ -2597,9 +2606,16 @@ document.addEventListener('contextmenu', e => {
 }, true);
 document.addEventListener('mouseup', e => {
   if (e.button !== 2) return;
-  const menu = !rightHold.turned && rightHold.menu;
+  const menu = !rightHold.turned && rightHold.menu, press = rightHold.press;
   rightHold.down = false;
   rightHold.menu = null;
+  rightHold.press = null;
+  if (press && rightHold.turned) e.stopPropagation();          // nothing of it reaches the terminal
+  else if (press && press.target.isConnected) {
+    // The press now, just ahead of this release, which goes on to the terminal after it.
+    rightHold.again = true;
+    try { press.target.dispatchEvent(new MouseEvent('mousedown', press.init)); } finally { rightHold.again = false; }
+  }
   if (!menu) return;
   rightHold.turned = false;
   rightHold.again = true;
@@ -2611,7 +2627,7 @@ document.addEventListener('mouseup', e => {
       bubbles: true, cancelable: true, view: window, button: 2, clientX: menu.x, clientY: menu.y}));
   } finally { rightHold.again = false; }
 }, true);
-window.addEventListener('blur', () => { rightHold.down = false; rightHold.menu = null; });
+window.addEventListener('blur', () => { rightHold.down = false; rightHold.menu = null; rightHold.press = null; });
 $('tabs').addEventListener('wheel', e => {
   if (!e.deltaY) return;
   e.preventDefault();

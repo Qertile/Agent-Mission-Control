@@ -2,6 +2,16 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-07 – untagged: the tab-switch gesture no longer pastes in a terminal
+
+### Fixed
+- Right button held and the wheel turned over a terminal pasted the clipboard into its
+  session: Claude and Codex take the mouse, and the right press and release went to them, a
+  right click, which pastes. The press over a terminal is now held back until the release and
+  given to it then only when the wheel was not turned, so a plain right click there still
+  does what it did. Checked with simulated events on a stand-in terminal that takes the mouse,
+  in Linux's and Windows' order.
+
 ## 2026-12-07 – untagged: the link above Tasks with Tailscale alone
 
 ### Fixed
