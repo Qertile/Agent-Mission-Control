@@ -2,6 +2,14 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-07 – v5.1.0: messages over Tailscale, and right button + wheel to switch tabs
+
+Brings the two untagged releases below, since v5.0.0: `bt_send.py` over Tailscale first, with
+Bluetooth as the fallback, the other computer's address and token pasted in `⚙` → *Remote
+Access* (checked both ways between Linux and Windows: each sent and the other typed it in);
+and the Vivaldi-style gesture, the right button held and the wheel turned to go to the next
+or previous tab.
+
 ## 2026-12-07 – untagged: messages to the other computer's AMC over Tailscale, Bluetooth as the fallback
 
 ### Added
