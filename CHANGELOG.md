@@ -2,6 +2,23 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-08 – untagged: a download button on the remote desktop
+
+### Added
+- Remote desktop: a download button (an arrow down) left of the upload one opens the
+  computer's folders: its home first (on Windows, a drive list too), then where it was last;
+  ↑ for the folder above, a full path typed and Enter. One click picks a file or a folder,
+  a double click opens a folder or downloads a file; *Download* brings the pick here, a
+  folder as `<name>.zip`, made in that computer's temp folder and removed once sent (its
+  files together at most 500 MB). `remote.py`: `GET /api/list` (folders first, then files,
+  each with its size and time), and `/api/download` taking a folder. The downloaded file
+  keeps the name the computer gives it. Checked on a local test server (a folder, home,
+  `/`, a missing folder, a relative path, a wrong token, a folder as a zip, a file, no zip
+  left) and the real remote desktop page drawn in WebKitGTK with the window open.
+
+### Changed
+- The upload button by `+` is an arrow up into a tray, not the paperclip.
+
 ## 2026-12-08 – v5.3.0: uninstall.bat, and Claude Code installed into the user's folder
 
 Brings, since v5.2.1, the two untagged fixes below (the link above Tasks with Tailscale alone,

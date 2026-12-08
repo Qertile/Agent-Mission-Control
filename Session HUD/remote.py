@@ -22,6 +22,7 @@ import subprocess
 import sys
 import threading
 import time
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -278,6 +279,8 @@ def handler(api, conf, web_dir):
                 return self.reply(200, api._remote_chat(q.get('id', ''), int(q.get('since') or 0)))
             if url.path == '/api/download':
                 return self.download(q.get('path', ''))
+            if url.path == '/api/list':
+                return self.listing(q.get('path', ''))
             if url.path == '/api/tools':
                 return self.reply(200, api.default_tool())
             if url.path == '/api/tasks':
@@ -329,12 +332,18 @@ def handler(api, conf, web_dir):
 
         def download(self, path):
             """Any file on this computer by its full path (a result the AI made, say), at most
-            UPLOAD_MAX, sent as it is read, 1 MB at a time."""
+            UPLOAD_MAX, sent as it is read, 1 MB at a time. A folder comes as a zip of it, made
+            first in the temp folder (its files together at most UPLOAD_MAX)."""
             path = os.path.expanduser(path.strip().strip('`"\''))
             if not os.path.isabs(path):
                 return self.reply(400, {'error': f'not a full path: {path}'})
+            if os.path.isdir(path):
+                return self.download_folder(path)
             if not os.path.isfile(path):
                 return self.reply(404, {'error': f'no such file: {path}'})
+            self.send_file(path, os.path.basename(path), mimetypes.guess_type(path)[0])
+
+        def send_file(self, path, name, ctype):
             size = os.path.getsize(path)
             if size > UPLOAD_MAX:
                 return self.reply(413, {'error': f'over {UPLOAD_MAX // 1024 // 1024} MB'})
@@ -344,9 +353,9 @@ def handler(api, conf, web_dir):
                 return self.reply(403, {'error': str(e)})
             with f:
                 self.send_response(200)
-                self.send_header('Content-Type', mimetypes.guess_type(path)[0] or 'application/octet-stream')
+                self.send_header('Content-Type', ctype or 'application/octet-stream')
                 self.send_header('Content-Length', str(size))
-                self.send_header('Content-Disposition', "attachment; filename*=UTF-8''" + quote(os.path.basename(path)))
+                self.send_header('Content-Disposition', "attachment; filename*=UTF-8''" + quote(name))
                 self.send_header('Cache-Control', 'no-store')
                 self.end_headers()
                 try:
@@ -354,6 +363,66 @@ def handler(api, conf, web_dir):
                         self.wfile.write(chunk)
                 except OSError:
                     pass                           # the page that asked is gone
+
+        def download_folder(self, path):
+            path = os.path.normpath(path)
+            files, total = [], 0
+            for root, dirs, names in os.walk(path):
+                for n in names:
+                    full = os.path.join(root, n)
+                    try:
+                        total += os.path.getsize(full)
+                    except OSError:
+                        continue
+                    if total > UPLOAD_MAX:
+                        return self.reply(413, {'error': f'its files are over {UPLOAD_MAX // 1024 // 1024} MB'})
+                    files.append(full)
+            name = os.path.basename(path) or 'folder'
+            fd, tmp = tempfile.mkstemp(prefix='amc-download-', suffix='.zip')
+            os.close(fd)
+            try:
+                with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as z:
+                    for full in files:
+                        try:
+                            z.write(full, os.path.join(name, os.path.relpath(full, path)))
+                        except OSError:
+                            pass                   # one it cannot read is left out
+                self.send_file(tmp, name + '.zip', 'application/zip')
+            finally:
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
+
+        def listing(self, path):
+            """What a folder holds, for the remote desktop's download button: its folders, then
+            its files, each with its size and time; this computer's home when none is given,
+            and on Windows its drives."""
+            path = os.path.expanduser(path.strip().strip('`"\'') or '~')
+            if not os.path.isabs(path):
+                return self.reply(400, {'error': f'not a full path: {path}'})
+            path = os.path.normpath(path)
+            if not os.path.isdir(path):
+                return self.reply(404, {'error': f'no such folder: {path}'})
+            entries = []
+            try:
+                with os.scandir(path) as it:
+                    for e in it:
+                        try:
+                            folder = e.is_dir()
+                            st = e.stat()
+                        except OSError:
+                            continue
+                        entries.append({'name': e.name, 'dir': folder, 'size': 0 if folder else st.st_size,
+                                        'mtime': int(st.st_mtime)})
+            except OSError as e:
+                return self.reply(403, {'error': str(e)})
+            entries.sort(key=lambda x: (not x['dir'], x['name'].lower()))
+            parent = os.path.dirname(path)
+            drives = [f'{d}:\\' for d in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' if os.path.exists(f'{d}:\\')] \
+                if sys.platform == 'win32' else []
+            self.reply(200, {'path': path, 'parent': parent if parent != path else None,
+                             'sep': os.sep, 'drives': drives, 'entries': entries})
 
         def do_POST(self):
             if not self.allowed():

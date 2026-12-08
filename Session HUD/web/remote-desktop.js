@@ -5,8 +5,9 @@
 //   runs here too, with each terminal's output after the part already shown.
 // The terminals keep this computer's size (both pages type into the same terminals, which
 // have one size), so the window used last sets it (claim below); a file dropped on the page
-// or picked with the 📎 by + is uploaded there first (sendFiles below), and a full path in a
-// terminal is a link that downloads that file here (links below); pasting an image from
+// or picked with the upload button by + is uploaded there first (sendFiles below), the
+// download button by it opens that computer's folders to bring a file or a folder (as a zip)
+// here, and so does a full path in a terminal, a link (openPath below); pasting an image from
 // this computer's clipboard is not available.
 (() => {
   function store(k, v) { try { v === undefined ? (v = localStorage.getItem(k)) : localStorage.setItem(k, v); } catch (e) {} return v; }
@@ -161,16 +162,18 @@
     const at = terms.contains(e.target) && amc.dropAt(e.clientX - b.left, e.clientY - b.top);
     sendFiles(files, at && at.leaf.id ? at.leaf.id : amc.active);
   }, true);
-  // 📎 by the tab bar's + : files picked here go to the active tab the same way.
+  // Upload and download by the tab bar's + : files picked here go to the active tab the same
+  // way; download opens that computer's folders, to pick a file or a folder to bring here.
+  // Drawn in the tab bar's own color (an emoji keeps its own colors), like the others there.
+  const icon = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px">' + d + '</svg>';
+  const TRAY = '<path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>';
   function addAttach() {
     const tools = document.getElementById('tab-tools');
     if (!tools || document.getElementById('attach-btn')) return;
     const btn = document.createElement('div'), pick = document.createElement('input');
     btn.id = 'attach-btn';
-    // Drawn in the tab bar's own color (an emoji keeps its own colors), like the others there.
-    btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-      'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px">' +
-      '<path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>';
+    btn.innerHTML = icon('<path d="M12 16V3"/><path d="M7 8l5-5 5 5"/>' + TRAY);
     btn.title = 'upload files from this computer to the active tab (their paths there are typed in)';
     pick.type = 'file';
     pick.multiple = true;
@@ -182,11 +185,132 @@
     pick.onchange = () => { const files = [...pick.files]; pick.value = ''; sendFiles(files, amc.active); };
     tools.insertBefore(btn, tools.firstChild);
     document.body.appendChild(pick);
+    const down = document.createElement('div');
+    down.id = 'download-btn';
+    down.innerHTML = icon('<path d="M12 3v13"/><path d="M7 11l5 5 5-5"/>' + TRAY);
+    down.title = 'download a file or a folder (as a zip) from that computer to this one';
+    down.onclick = () => openBrowser();
+    tools.insertBefore(down, btn);
+  }
+
+  // The download button's window: that computer's folders (GET /api/list), one click to pick
+  // a file or a folder, a double click to open a folder or download a file. Starts where it
+  // was last, else in that computer's home.
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const size = b => b < 1024 ? `${b} B` : b < 1024 * 1024 ? `${(b / 1024).toFixed(1)} kB`
+    : b < 1024 ** 3 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${(b / 1024 ** 3).toFixed(1)} GB`;
+  let browser = null;
+  function openBrowser() {
+    if (!browser) {
+      browser = document.createElement('div');
+      browser.id = 'rd-browser';
+      browser.innerHTML = `<style>
+        #rd-browser { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); display: flex;
+                      align-items: center; justify-content: center; }
+        #rd-browser .box { width: min(760px, 92vw); height: min(560px, 84vh); display: flex; flex-direction: column;
+                           background: var(--bar); color: var(--title); border: 1px solid var(--desc); font-size: 13px; }
+        #rd-browser .head { padding: 8px 10px; color: var(--accent); }
+        #rd-browser .bar { display: flex; gap: 6px; padding: 0 10px 8px; }
+        #rd-browser input, #rd-browser select, #rd-browser button { background: var(--bg); color: var(--title);
+                           border: 1px solid var(--desc); font: inherit; padding: 3px 8px; }
+        #rd-browser button { cursor: pointer; }
+        #rd-browser button:disabled { color: var(--note); cursor: default; }
+        #rd-browser input { flex: 1; min-width: 0; }
+        #rd-browser .list { flex: 1; overflow-y: auto; border-top: 1px solid var(--desc); border-bottom: 1px solid var(--desc); }
+        #rd-browser .row { display: flex; gap: 10px; padding: 3px 10px; cursor: default; white-space: nowrap; }
+        #rd-browser .row:hover { background: var(--bg); }
+        #rd-browser .row.picked { background: var(--tabon); color: var(--accent); }
+        #rd-browser .row .n { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+        #rd-browser .row .s, #rd-browser .row .t { color: var(--desc); }
+        #rd-browser .row .s { width: 80px; text-align: right; }
+        #rd-browser .foot { display: flex; gap: 8px; padding: 8px 10px; align-items: center; }
+        #rd-browser .msg { flex: 1; color: var(--desc); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #rd-browser .msg.err { color: var(--red); }
+      </style><div class="box">
+        <div class="head">Download from that computer</div>
+        <div class="bar"><select class="drives" style="display:none"></select><button class="up" title="the folder above">↑</button>
+          <input class="path" spellcheck="false" title="a folder's full path; Enter to open it"></div>
+        <div class="list"></div>
+        <div class="foot"><span class="msg"></span><button class="go" disabled>Download</button><button class="no">Cancel</button></div>
+      </div>`;
+      document.body.appendChild(browser);
+      const q = s => browser.querySelector(s);
+      browser.addEventListener('mousedown', e => { if (e.target === browser) closeBrowser(); });
+      q('.no').onclick = closeBrowser;
+      q('.up').onclick = () => browser.parent && listFolder(browser.parent);
+      q('.drives').onchange = e => listFolder(e.target.value);
+      q('.path').onkeydown = e => { if (e.key === 'Enter') listFolder(e.target.value); };
+      q('.go').onclick = () => browser.picked && fetchPicked(browser.picked);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && browser.style.display !== 'none') { e.stopPropagation(); closeBrowser(); }
+      }, true);
+    }
+    browser.style.display = '';
+    listFolder(store('amc-download-folder') || '');
+  }
+  function closeBrowser() { if (browser) browser.style.display = 'none'; }
+  function note(text, err) {
+    const m = browser.querySelector('.msg');
+    m.textContent = text;
+    m.classList.toggle('err', !!err);
+  }
+  async function listFolder(path) {
+    const q = s => browser.querySelector(s);
+    note('reading…');
+    let r;
+    try {
+      const res = await fetch('/api/list?path=' + encodeURIComponent(path), {headers: {'X-AMC-Token': token}});
+      r = await res.json();
+    } catch (e) { r = {error: e.message}; }
+    if (r.error) {
+      note(r.error, true);
+      if (path && !browser.parent) listFolder('');   // a folder kept from before that is gone
+      return;
+    }
+    store('amc-download-folder', r.path);
+    browser.parent = r.parent;
+    browser.picked = null;
+    q('.path').value = r.path;
+    q('.up').disabled = !r.parent;
+    q('.go').disabled = true;
+    const drives = q('.drives');
+    drives.style.display = r.drives.length ? '' : 'none';
+    drives.innerHTML = r.drives.map(d => `<option${r.path.toUpperCase().startsWith(d) ? ' selected' : ''}>${esc(d)}</option>`).join('');
+    const join = n => r.path.endsWith(r.sep) ? r.path + n : r.path + r.sep + n;
+    const list = q('.list');
+    list.innerHTML = r.entries.length ? r.entries.map((e, i) =>
+      `<div class="row" data-i="${i}"><span class="n">${e.dir ? '📁' : '📄'} ${esc(e.name)}</span>` +
+      `<span class="s">${e.dir ? '' : size(e.size)}</span>` +
+      `<span class="t">${new Date(e.mtime * 1000).toLocaleString([], {dateStyle: 'short', timeStyle: 'short'})}</span></div>`).join('')
+      : '<div class="row" style="color:var(--note)">(empty folder)</div>';
+    list.onclick = e => {
+      const row = e.target.closest('.row[data-i]');
+      if (!row) return;
+      for (const x of list.querySelectorAll('.picked')) x.classList.remove('picked');
+      row.classList.add('picked');
+      const en = r.entries[+row.dataset.i];
+      browser.picked = {path: join(en.name), dir: en.dir, name: en.name};
+      q('.go').disabled = false;
+      note(en.dir ? `${en.name}: downloads as ${en.name}.zip` : `${en.name} (${size(en.size)})`);
+    };
+    list.ondblclick = e => {
+      const row = e.target.closest('.row[data-i]');
+      if (!row) return;
+      const en = r.entries[+row.dataset.i];
+      if (en.dir) listFolder(join(en.name)); else fetchPicked({path: join(en.name), dir: false, name: en.name});
+    };
+    note(`${r.entries.length} item${r.entries.length === 1 ? '' : 's'}`);
+  }
+  async function fetchPicked(p) {
+    closeBrowser();
+    const err = await downloadFile(p.path, progress);   // a folder: zipped there first
+    if (err) alert(err);
   }
   // A file of the computer (GET /api/download, the token in its header) saved on this device,
   // with its progress shown by show(text). Returns null or what went wrong.
   async function downloadFile(path, show) {
-    const name = path.split(/[\\/]/).pop() || 'file', mb = b => (b / 1024 / 1024).toFixed(1);
+    let name = path.split(/[\\/]/).pop() || 'file';
+    const mb = b => (b / 1024 / 1024).toFixed(1);
     show(`downloading ${name}…`);
     try {
       const r = await fetch('/api/download?path=' + encodeURIComponent(path), {headers: {'X-AMC-Token': token}});
@@ -196,6 +320,9 @@
         show('');
         return err;
       }
+      // The name that computer gives it: a folder comes as <name>.zip.
+      const cd = /filename\*=UTF-8''([^;]+)/.exec(r.headers.get('Content-Disposition') || '');
+      if (cd) { try { name = decodeURIComponent(cd[1]); } catch (e) {} }
       const total = +r.headers.get('Content-Length') || 0, reader = r.body.getReader(), parts = [];
       for (let got = 0; ;) {
         const {done, value} = await reader.read();

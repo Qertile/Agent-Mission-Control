@@ -295,10 +295,16 @@ Tailscale network and token as the phone page.
   browser's pane size (and resizing the browser follows while it is the one in use); a
   click or a key in the window on this computer takes them back. Meanwhile the other
   window's copy is drawn at a size that is not its own until it is clicked.
-- **Files:** drop files from that computer on the page, or pick them with the *📎* left of
-  `+` (for an app window that does not take drops): each one is uploaded here (up to 500
-  MB, its progress at the bottom right) as `<temp>/amc-paste/phone-<time>-<name>`, and its
-  path here is typed into the pane it was dropped on, otherwise the active tab.
+- **Files:** drop files from that computer on the page, or pick them with the upload button
+  (an arrow up) left of `+` (for an app window that does not take drops): each one is
+  uploaded here (up to 500 MB, its progress at the bottom right) as
+  `<temp>/amc-paste/phone-<time>-<name>`, and its path here is typed into the pane it was
+  dropped on, otherwise the active tab.
+- **Download:** the download button (an arrow down) left of the upload one opens this
+  computer's folders (from its home; on Windows a drive list too; where it was last after
+  that). Click a file or a folder and *Download*, or double-click a file: it comes to that
+  computer's downloads, a folder as `<name>.zip` (its files together up to 500 MB). Anyone
+  with the link can so see and take any file this Windows or Linux user can read.
 - **Paths in terminals:** a full path in a terminal of the window on this computer is a link
   too: click it and the file opens with its default app (a program or a script: its folder,
   so a click starts nothing). A path with spaces works without backticks too: the words
@@ -955,9 +961,12 @@ Antigravity、Python 與模組、ImportExcel、字型和 AI 工具的對話紀�
 - **終端機大小：** 兩邊打字進的是同一組終端機，大小只有一個，由最後操作的那一邊決定。在瀏覽器點一下或按鍵，
   畫面上的終端機就改成瀏覽器窗格的大小（之後在瀏覽器調整視窗也會跟著變）；在這台電腦的視窗點一下或按鍵，就改回來。
   沒在用的那一邊，排版會暫時不對，點一下就恢復。
-- **檔案：** 把那台電腦的檔案拖到頁面上，或按 `+` 左邊的 *📎* 選檔（給不接受拖放的 App 視窗用），
+- **檔案：** 把那台電腦的檔案拖到頁面上，或按 `+` 左邊的上傳鈕（向上的箭頭）選檔（給不接受拖放的 App 視窗用），
   會上傳到這台電腦（每個最多 500 MB，右下角顯示進度），存成 `<temp>/amc-paste/phone-<時間>-<檔名>`，
   並把它在這台的路徑打進放開位置的窗格，不在窗格上就打進目前的分頁。
+- **下載：** 上傳鈕左邊的下載鈕（向下的箭頭）會打開這台電腦的資料夾（從家目錄開始；Windows 另有磁碟機選單；
+  之後停在上次的位置）。點一個檔案或資料夾再按 *Download*，或雙擊檔案：會下載到那台電腦，資料夾會打包成
+  `<名稱>.zip`（裡面的檔案合計最多 500 MB）。所以拿到連結的人，就能看到並取走這個使用者能讀的任何檔案。
 - **終端機裡的路徑：** 這台電腦視窗的終端機裡，完整路徑也是連結，點一下用預設的 app 打開檔案（程式或腳本只打開
   所在資料夾，點擊不會執行任何東西）。路徑有空格、沒用反引號也可以：會把後面的字接上去試，先試最長的，直到檔案存在。
 - **終端機裡的網址：** 終端機裡的 `http://` 或 `https://` 網址是連結（接到下一列也認得），點一下用你正在操作的電腦的預設瀏覽器開啟：
