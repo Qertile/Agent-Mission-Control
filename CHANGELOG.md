@@ -2,6 +2,13 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-09 – v5.4.1: Windows, no agy window flashing up (issue #6 closed)
+
+Brings the untagged fix below, since v5.4.0: AMC's agy calls on a desktop that is never
+shown. Checked on a Windows PC for 60 minutes (23:41 to 00:41) with a watcher looking every
+50 ms for a window with "agy" in its title on the screen: none, while AMC called agy 12 times
+(6 usage reads, 6 `agy models`), all on the hidden desktop.
+
 ## 2026-12-08 – untagged: Windows, AMC's agy calls on a desktop never shown (issue #6)
 
 ### Fixed
