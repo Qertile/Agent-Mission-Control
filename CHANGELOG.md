@@ -2,6 +2,14 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-08 – untagged: the download window sorted by name or by time
+
+### Added
+- Remote desktop, download window: a choice right of the path, *Name* or *Modified, newest
+  first*, folders first either way; names without case and with numbers in order (file2
+  before file10). The choice is kept, and changing it reorders the list without reading the
+  folder again. Drawn both ways in WebKitGTK.
+
 ## 2026-12-08 – untagged: Windows, `agy models` in a hidden console (issue #6)
 
 ### Fixed

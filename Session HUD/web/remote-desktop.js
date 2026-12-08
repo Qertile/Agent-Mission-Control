@@ -229,7 +229,9 @@
       </style><div class="box">
         <div class="head">Download from that computer</div>
         <div class="bar"><select class="drives" style="display:none"></select><button class="up" title="the folder above">↑</button>
-          <input class="path" spellcheck="false" title="a folder's full path; Enter to open it"></div>
+          <input class="path" spellcheck="false" title="a folder's full path; Enter to open it">
+          <select class="sort" title="the order of the list (folders first either way)"><option value="name">Name</option>
+          <option value="mtime">Modified, newest first</option></select></div>
         <div class="list"></div>
         <div class="foot"><span class="msg"></span><button class="go" disabled>Download</button><button class="no">Cancel</button></div>
       </div>`;
@@ -241,6 +243,8 @@
       q('.drives').onchange = e => listFolder(e.target.value);
       q('.path').onkeydown = e => { if (e.key === 'Enter') listFolder(e.target.value); };
       q('.go').onclick = () => browser.picked && fetchPicked(browser.picked);
+      q('.sort').value = store('amc-download-sort') === 'mtime' ? 'mtime' : 'name';
+      q('.sort').onchange = e => { store('amc-download-sort', e.target.value); if (browser.draw) browser.draw(); };
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && browser.style.display !== 'none') { e.stopPropagation(); closeBrowser(); }
       }, true);
@@ -278,11 +282,21 @@
     drives.innerHTML = r.drives.map(d => `<option${r.path.toUpperCase().startsWith(d) ? ' selected' : ''}>${esc(d)}</option>`).join('');
     const join = n => r.path.endsWith(r.sep) ? r.path + n : r.path + r.sep + n;
     const list = q('.list');
-    list.innerHTML = r.entries.length ? r.entries.map((e, i) =>
+    // Folders first, then by name or by the time last changed, newest first.
+    const byName = (a, b) => a.name.localeCompare(b.name, undefined, {sensitivity: 'base', numeric: true});
+    browser.draw = () => {
+      const mtime = q('.sort').value === 'mtime';
+      r.entries.sort((a, b) => (b.dir - a.dir) || (mtime ? b.mtime - a.mtime : 0) || byName(a, b));
+      browser.picked = null;
+      q('.go').disabled = true;
+      draw();
+    };
+    const draw = () => list.innerHTML = r.entries.length ? r.entries.map((e, i) =>
       `<div class="row" data-i="${i}"><span class="n">${e.dir ? '📁' : '📄'} ${esc(e.name)}</span>` +
       `<span class="s">${e.dir ? '' : size(e.size)}</span>` +
       `<span class="t">${new Date(e.mtime * 1000).toLocaleString([], {dateStyle: 'short', timeStyle: 'short'})}</span></div>`).join('')
       : '<div class="row" style="color:var(--note)">(empty folder)</div>';
+    browser.draw();
     list.onclick = e => {
       const row = e.target.closest('.row[data-i]');
       if (!row) return;

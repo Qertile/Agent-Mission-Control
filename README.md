@@ -302,7 +302,8 @@ Tailscale network and token as the phone page.
   dropped on, otherwise the active tab.
 - **Download:** the download button (an arrow down) left of the upload one opens this
   computer's folders (from its home; on Windows a drive list too; where it was last after
-  that). Click a file or a folder and *Download*, or double-click a file: it comes to that
+  that), sorted by name or by the time last changed, newest first (the choice kept; folders
+  first either way). Click a file or a folder and *Download*, or double-click a file: it comes to that
   computer's downloads, a folder as `<name>.zip` (its files together up to 500 MB). Anyone
   with the link can so see and take any file this Windows or Linux user can read.
 - **Paths in terminals:** a full path in a terminal of the window on this computer is a link
@@ -966,7 +967,7 @@ Antigravity、Python 與模組、ImportExcel、字型和 AI 工具的對話紀�
   會上傳到這台電腦（每個最多 500 MB，右下角顯示進度），存成 `<temp>/amc-paste/phone-<時間>-<檔名>`，
   並把它在這台的路徑打進放開位置的窗格，不在窗格上就打進目前的分頁。
 - **下載：** 上傳鈕左邊的下載鈕（向下的箭頭）會打開這台電腦的資料夾（從家目錄開始；Windows 另有磁碟機選單；
-  之後停在上次的位置）。點一個檔案或資料夾再按 *Download*，或雙擊檔案：會下載到那台電腦，資料夾會打包成
+  之後停在上次的位置），可選照名稱或照修改時間排序（最新的在上，會記住選擇；兩種都是資料夾在前）。點一個檔案或資料夾再按 *Download*，或雙擊檔案：會下載到那台電腦，資料夾會打包成
   `<名稱>.zip`（裡面的檔案合計最多 500 MB）。所以拿到連結的人，就能看到並取走這個使用者能讀的任何檔案。
 - **終端機裡的路徑：** 這台電腦視窗的終端機裡，完整路徑也是連結，點一下用預設的 app 打開檔案（程式或腳本只打開
   所在資料夾，點擊不會執行任何東西）。路徑有空格、沒用反引號也可以：會把後面的字接上去試，先試最長的，直到檔案存在。
