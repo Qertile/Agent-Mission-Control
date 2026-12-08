@@ -2,6 +2,13 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-08 – v5.4.0: a download button on the remote desktop
+
+Brings the four untagged releases below, since v5.3.0: the remote desktop's download button,
+which opens the computer's folders to bring a file, or a folder as a zip, sorted by name or by
+time; *Clear* for the Bluetooth backup; and, on Windows, `agy models` in a hidden console, the
+likely cause of the agy window flashing up (issue #6, being checked on Windows).
+
 ## 2026-12-08 – untagged: the download window sorted by name or by time
 
 ### Added
