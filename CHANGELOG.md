@@ -2,6 +2,17 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-08 – untagged: Windows, `agy models` in a hidden console (issue #6)
+
+### Fixed
+- Windows, likely the agy window that flashed up (issue #6, part 1): `agy models`, which AMC
+  runs every 10 minutes, ran with no console at all (CREATE_NO_WINDOW), so a console program
+  agy starts in turn got a new console of its own, shown and titled with its path. It now runs
+  in a console of its own that is hidden, which what it starts shares. The likely cause, from
+  the Windows computer here: agy runs only when AMC calls it (no agy task, startup entry or
+  process of its own), and the other call, the usage read, runs in a hidden terminal already.
+  Not yet seen on Windows; `agy models` still lists the models on Linux.
+
 ## 2026-12-08 – untagged: Clear for the Bluetooth backup
 
 ### Added

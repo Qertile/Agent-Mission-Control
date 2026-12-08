@@ -298,10 +298,17 @@ def agy_models():
     # When AMC runs agy, to match a window seen on screen to it (issue #6).
     stamp = lambda what: print(f'{datetime.now():%Y-%m-%d %H:%M:%S.%f} agy models: {what}', file=sys.stderr, flush=True)
     stamp('started')
+    # Windows: a console of its own, hidden, not none (CREATE_NO_WINDOW): a console program agy
+    # starts with no console to share gets a new one, shown, titled with its path (issue #6).
+    kw = {}
+    if os.name == 'nt':
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0                                  # SW_HIDE
+        kw = {'creationflags': subprocess.CREATE_NEW_CONSOLE, 'startupinfo': si}
     try:
         out = subprocess.run([exe, 'models'], capture_output=True, text=True, timeout=30,
-                             stdin=subprocess.DEVNULL,
-                             creationflags=0x08000000 if os.name == 'nt' else 0).stdout   # CREATE_NO_WINDOW
+                             stdin=subprocess.DEVNULL, **kw).stdout
     except (OSError, subprocess.SubprocessError):
         return []
     finally:
