@@ -49,8 +49,13 @@ function Download([string]$Url) {
 $claudeFix = 'run in PowerShell: irm https://claude.ai/install.ps1 | iex'
 function ClaudeOk { [bool](Get-Command claude -ErrorAction SilentlyContinue) }
 if (-not (ClaudeOk) -and -not $CheckOnly -and (Ask '  Claude Code is missing. Install it now?' $true)) {
-    # In its own PowerShell, so an "exit" in that script does not end this one.
+    # In its own PowerShell, so an "exit" in that script does not end this one. HOME set to the
+    # user's folder for it: the installer puts claude.exe under %HOME%\.local\bin, and some apps
+    # (Cadence: D:\Cadence\SPB_Data) set HOME elsewhere, where the PATH below would miss it.
+    $homeWas = $env:HOME
+    $env:HOME = $env:USERPROFILE
     powershell -NoProfile -ExecutionPolicy Bypass -Command 'irm https://claude.ai/install.ps1 | iex'
+    $env:HOME = $homeWas
     $bin = Join-Path $env:USERPROFILE '.local\bin'
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
     if ((Test-Path (Join-Path $bin 'claude.exe')) -and ($userPath -split ';') -notcontains $bin) {

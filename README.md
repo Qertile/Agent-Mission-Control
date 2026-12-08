@@ -17,7 +17,8 @@ side in the same folders (see [Linux](#linux)), so there is no separate Linux br
 
 | Tag | What it is |
 |---|---|
-| `v5.2.1` (current) | `v5.2.0` plus the link above Tasks naming the way the latest message went, Tailscale or Bluetooth. See `CHANGELOG.md`. |
+| `v5.3.0` (current) | `v5.2.1` plus `uninstall.bat` on Windows, Claude Code installed into the user's folder even where another app set HOME elsewhere, the link above Tasks with Tailscale alone, and the tab-switch gesture no longer pasting in a terminal. See `CHANGELOG.md`. |
+| `v5.2.1` | `v5.2.0` plus the link above Tasks naming the way the latest message went, Tailscale or Bluetooth. See `CHANGELOG.md`. |
 | `v5.2.0` | `v5.1.0` plus the Bluetooth backup set in `⚙` → *Remote Access* (the other computer's address and the channels), apart from the Tailscale part. See `CHANGELOG.md`. |
 | `v5.1.0` | `v5.0.0` plus `bt_send.py` over Tailscale first, Bluetooth as the fallback (the other computer's address and token in `⚙` → *Remote Access*), and right button + wheel to switch tabs, as in Vivaldi. See `CHANGELOG.md`. |
 | `v5.0.0` | `v4.22.1` plus messages between two computers' AMCs over Bluetooth: `Session HUD/bt_send.py "<tab there>" "<message>"`, the answer coming back the same way, and the link drawn above Tasks. See `CHANGELOG.md`. |
@@ -152,6 +153,13 @@ and never overwrites it, so a `git pull` leaves your copies alone.
    shows its icon and starts it through the launcher. A pin made before `v3.5.9` shows
    python's icon: unpin it and pin again.
 
+**Uninstall (Windows):** close Agent Mission Control, then double-click `uninstall.bat`. It
+lists what it will remove and asks once (type `yes`): the desktop shortcut, the scheduled
+jobs `install.bat` registered, its temp files (`%TEMP%\amc-*`), and this folder with your own
+files in it (`agents.json`, settings, tasks, pins, reports), which cannot be brought back.
+Claude Code, Codex, Antigravity, Python and its modules, ImportExcel, the font and the AI
+tools' conversations stay, as other programs may use them.
+
 ## Linux
 
 The same tools run on Linux (tested on Linux Mint 22 / Cinnamon, X11) from Python
@@ -161,6 +169,7 @@ reports are shared.
 | Windows | Linux |
 |---|---|
 | `install.bat` / `install.ps1` | `./install.sh` (`--check-only` to only check) |
+| `uninstall.bat` / `uninstall.ps1` | not yet: delete the folder, the desktop shortcut and the cron jobs by hand |
 | `Agents Launcher\Agents Launcher.bat` | `Agents Launcher/launch-agents.py` (desktop shortcut `Agent Mission Control.desktop`) |
 | `Session HUD\amc_web.py` | the same file |
 | `Task Manager\sync-sheet.ps1`, `show-hud.ps1` | `Task Manager/tasks.py sync`, `tasks.py popup` |
@@ -718,7 +727,8 @@ Windows 和 Linux 版放在同一個分支 `master`：兩個平台的檔案並�
 
 | Tag | 內容 |
 |---|---|
-| `v5.2.1`（目前） | `v5.2.0` 再加上：Tasks 上方的連線圖會標出最近一則訊息走的是 Tailscale 還是藍牙。詳見 `CHANGELOG.md`。 |
+| `v5.3.0`（目前） | `v5.2.1` 再加上：Windows 的 `uninstall.bat`；即使其他軟體把 HOME 改到別處，Claude Code 也會裝在使用者資料夾；只設 Tailscale 時也顯示 Tasks 上方的連線圖；切換分頁的手勢不再把剪貼簿貼進終端機。詳見 `CHANGELOG.md`。 |
+| `v5.2.1` | `v5.2.0` 再加上：Tasks 上方的連線圖會標出最近一則訊息走的是 Tailscale 還是藍牙。詳見 `CHANGELOG.md`。 |
 | `v5.2.0` | `v5.1.0` 再加上：在 `⚙` → *Remote Access* 設定藍牙備援（對方的位址和頻道），跟 Tailscale 的設定分開。詳見 `CHANGELOG.md`。 |
 | `v5.1.0` | `v5.0.0` 再加上：`bt_send.py` 先走 Tailscale、連不上才走藍牙（對方的位址和 token 在 `⚙` → *Remote Access* 設定），以及按住右鍵滾滾輪切換分頁（跟 Vivaldi 一樣）。詳見 `CHANGELOG.md`。 |
 | `v5.0.0` | `v4.22.1` 再加上：兩台電腦的 AMC 透過藍牙互傳訊息：`Session HUD/bt_send.py "<對方的分頁>" "<訊息>"`，回覆也從同一條路傳回來；Tasks 上方會畫出連線狀態。詳見 `CHANGELOG.md`。 |
@@ -848,6 +858,11 @@ Windows 和 Linux 版放在同一個分支 `master`：兩個平台的檔案並�
    已不再使用。）
 4. 選用：在 Agent Mission Control 的工作列按鈕上按右鍵 → *釘選到工作列*。釘選會顯示它的圖示，
    並透過啟動程式開啟。`v3.5.9` 以前釘選的會是 Python 圖示：取消釘選後再釘一次。
+
+**解除安裝（Windows）**：先關掉 Agent Mission Control，再雙擊 `uninstall.bat`。它會列出要移除的項目，
+問一次（輸入 `yes` 才繼續）：桌面捷徑、`install.bat` 註冊的排程、暫存檔（`%TEMP%\amc-*`），以及這個資料夾
+和裡面你自己的檔案（`agents.json`、設定、任務、釘選、報告），刪了就救不回來。Claude Code、Codex、
+Antigravity、Python 與模組、ImportExcel、字型和 AI 工具的對話紀錄會保留，因為其他程式可能也在用。
 
 ## 設定
 

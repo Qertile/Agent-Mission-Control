@@ -844,8 +844,12 @@ class Api:
             script = os.path.join(tempfile.gettempdir(), f'amc-install-{tool}.ps1')
             with open(script, 'w', encoding='utf-8-sig') as f:
                 # A PowerShell of its own: the installers end with `exit`, which here would close
-                # the tab before its last lines could be read.
-                f.write(f"powershell -NoProfile -ExecutionPolicy Bypass -Command 'irm {urls[tool]}.ps1 | iex'\r\n"
+                # the tab before its last lines could be read. HOME set to the user's folder for
+                # it: Claude Code's installer puts claude.exe under %HOME%\.local\bin, and some
+                # apps (Cadence: D:\Cadence\SPB_Data) set HOME elsewhere, where neither AMC
+                # (refresh_path) nor the user looks.
+                f.write("$env:HOME = $env:USERPROFILE\r\n"
+                        f"powershell -NoProfile -ExecutionPolicy Bypass -Command 'irm {urls[tool]}.ps1 | iex'\r\n"
                         "Write-Host ''\r\nRead-Host 'Press Enter to close'\r\n")
             argv = ['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script]
             return self._run_tab(f'install-{tool}', name, tool, [], argv)

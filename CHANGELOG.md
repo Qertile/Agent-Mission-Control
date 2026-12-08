@@ -2,6 +2,27 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-08 – v5.3.0: uninstall.bat, and Claude Code installed into the user's folder
+
+Brings, since v5.2.1, the two untagged fixes below (the link above Tasks with Tailscale alone,
+the tab-switch gesture no longer pasting in a terminal) and:
+
+### Added
+- `uninstall.bat` / `uninstall.ps1` (Windows): with Agent Mission Control closed (it says so
+  and stops when it is running from the folder), it lists and, after one `yes`, removes the
+  desktop shortcut and the scheduled jobs when they point into the folder, `%TEMP%\amc-*`,
+  and the folder itself, deleted from outside it once the script has ended (tried every 2 s
+  for 3 minutes). Claude Code, Codex, Antigravity, Python, its modules, ImportExcel, the font
+  and the AI tools' conversations stay. Not run on Windows yet (no PowerShell here).
+
+### Fixed
+- Windows: Claude Code installed from `+` → *New … session (install)* or `install.bat` went
+  under `%HOME%\.local\bin` when another app had set HOME (Cadence sets
+  `D:\Cadence\SPB_Data`), where AMC and `install.bat`'s PATH step look under
+  `%USERPROFILE%\.local\bin`: AMC kept showing it as not installed, and `claude` was not a
+  command. Both now run the installer with HOME set to the user's folder (for the installer
+  only). Seen on a Windows PC with Cadence; the fix not yet run there.
+
 ## 2026-12-07 – untagged: the tab-switch gesture no longer pastes in a terminal
 
 ### Fixed
