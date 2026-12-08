@@ -2,6 +2,20 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-08 – untagged: Windows, AMC's agy calls on a desktop never shown (issue #6)
+
+### Fixed
+- Windows: the agy window still flashed up with `e616c05` (seen at 17:57 on a Windows PC
+  here, a minute with both calls), so it is something agy itself opens with a console of its
+  own, which no flag of AMC's reaches. Both calls, `agy models` and the usage read, now run in
+  `Session HUD/agy_call.py`, started on a desktop of its own (`AMC-agy`, CreateDesktop) that
+  is never on the screen: whatever they open opens there. The result comes back through a
+  temp file; when the desktop cannot be made, AMC calls agy itself as before.
+  `amc-web.log` says `agy models on the hidden desktop: started` / `ended` (and the same for
+  `agy usage`). Checked on a Windows PC (Python 3.12.10): a console window started the usual
+  way showed on the screen, the same one on the hidden desktop did not, and both calls
+  returned their results there (1.3 s and 4.1 s) with no agy window on the screen meanwhile.
+
 ## 2026-12-08 – v5.4.0: a download button on the remote desktop
 
 Brings the four untagged releases below, since v5.3.0: the remote desktop's download button,

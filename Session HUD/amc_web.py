@@ -38,6 +38,7 @@ from datetime import date, datetime, timedelta
 import webview
 from webview.dom import DOMEventHandler
 
+import agy_call
 import amc_core as core
 import bt_link
 import discuss
@@ -255,6 +256,21 @@ def agy_usage():
         if WINDOWS:
             free_pty(proc)
         print(f'{datetime.now():%Y-%m-%d %H:%M:%S.%f} agy usage read: ended', file=sys.stderr, flush=True)
+
+
+def agy_hidden(what):
+    """AMC's agy calls: `agy models` (amc_core.agy_models) or the usage read (agy_usage). On
+    Windows in agy_call.py on a desktop that is never shown, so no window agy opens flashes up
+    (issue #6); here, or when that cannot be done, in this process as before."""
+    if WINDOWS:
+        stamp = lambda s: print(f'{datetime.now():%Y-%m-%d %H:%M:%S.%f} agy {what} on the hidden desktop: {s}',
+                                file=sys.stderr, flush=True)
+        stamp('started')
+        result, ran = agy_call.run(what, 60 if what == 'models' else 120)
+        stamp('ended' if ran else 'could not, so here')
+        if ran:
+            return result or ([] if what == 'models' else None)
+    return core.agy_models() if what == 'models' else agy_usage()
 
 
 def processes():
@@ -2352,7 +2368,7 @@ class Api:
             self._codex_models = core.codex_models()
             # agy asks its server for the list, so only every 10 minutes.
             if not self._agy_models_at or (now - self._agy_models_at).total_seconds() >= 600:
-                self._agy_models = core.agy_models() or self._agy_models
+                self._agy_models = agy_hidden('models') or self._agy_models
                 self._agy_models_at = now
             time.sleep(15)
 
@@ -2363,7 +2379,7 @@ class Api:
         while True:
             if any(is_agy(e) for e in core.agents()) and '--shell' not in sys.argv:
                 try:
-                    groups = agy_usage()
+                    groups = agy_hidden('usage')
                 except Exception:
                     groups = None
                 if groups:
