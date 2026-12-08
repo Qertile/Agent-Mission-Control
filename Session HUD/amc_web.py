@@ -1031,6 +1031,8 @@ class Api:
         out = self.remote_access()
         if (old.get('peer'), old.get('channel')) != (new.get('peer'), new.get('channel')) and new.get('peer'):
             out['note'] = 'saved: restart AMC (⚙ → Restart) to listen with it'
+        elif old.get('peer') and not new.get('peer'):
+            out['note'] = 'cleared: no more messages go over Bluetooth; restart AMC (⚙ → Restart) to stop listening'
         return out
 
     def set_developer_mode(self, on):

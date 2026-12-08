@@ -463,7 +463,8 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   command to answer with. Setup: pair the two computers in the system, then on each, in `⚙` →
   *Remote Access* → *Bluetooth backup*, the other one's Bluetooth address and the two channels,
   *Save*, and restart AMC (kept in `Session HUD/hud-config.json` as
-  `"bluetooth": {"peer": "AA:BB:CC:DD:EE:FF", "channel": 11, "peerChannel": 8}`).
+  `"bluetooth": {"peer": "AA:BB:CC:DD:EE:FF", "channel": 11, "peerChannel": 8}`). *Clear* there
+  turns the backup off (messages then go over Tailscale only; restart AMC to stop listening).
   `"channel"` is where this computer listens and `"peerChannel"` where the other does, so they
   are set crosswise: 11 and 8 on one, 8 and 11 on the other (the pair that works between Linux
   and Windows). Avoid channel 7: Windows connecting to it on Linux failed (WinError 10048) for a
@@ -1075,7 +1076,8 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   `python3 "Session HUD/bt_send.py" "<另一台的分頁名稱>" "<訊息>"`（會印出 `sent` 或失敗原因）。
   訊息會經過這台的 AMC、藍牙 RFCOMM 頻道 7，到另一台的 AMC，由它打進那個分頁（休眠中會先叫醒），
   開頭寫著寄件的分頁、電腦和回覆用的完整指令，所以對方照著跑就能回覆。設定：兩台先在系統裡配對，再在各自的
-  `⚙` → *Remote Access* → *Bluetooth backup* 填對方的藍牙位址和兩個頻道，按 *Save*，然後重開 AMC（存在
+  `⚙` → *Remote Access* → *Bluetooth backup* 填對方的藍牙位址和兩個頻道，按 *Save*（按 *Clear* 會關掉藍牙備援，
+  之後只走 Tailscale；重開 AMC 才會停止監聽），然後重開 AMC（存在
   `Session HUD/hud-config.json` 的 `"bluetooth": {"peer": "<對方的藍牙位址>", "channel": 11, "peerChannel": 8}`）。`"channel"` 是這台等連線的頻道，`"peerChannel"` 是對方等連線的頻道，所以兩台交叉設定：一台 11
   和 8，另一台 8 和 11（Linux 和 Windows 之間實測可用的組合）。不要用頻道 7：Windows 連到 Linux 的 7 會出現
   WinError 10048，原因還不知道。Tasks 上方會畫出兩台電腦（左邊是這台），對方名稱後面的圖示是最近一則訊息走的路

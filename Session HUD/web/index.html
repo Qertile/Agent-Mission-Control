@@ -1757,7 +1757,8 @@ async function remoteMenu(st) {
     `<input id="bt-ch" type="number" min="1" max="30" value="${esc(bt.channel || 11)}"></label>` +
     '<label>the other one listens on' +
     `<input id="bt-peer-ch" type="number" min="1" max="30" value="${esc(bt.peerChannel || 8)}"></label></div>` +
-    '<div data-remote="bt">Save</div>';
+    '<div data-remote="bt">Save</div>' +
+    (bt.peer ? '<div data-remote="bt-clear" title="turn the Bluetooth backup off: messages go over Tailscale only">Clear</div>' : '');
   html += '<hr><div data-remote="check">↻ Check again</div><div class="err" id="remote-msg"></div>';
   m.innerHTML = html;
   const r = $('set-btn').getBoundingClientRect();
@@ -1817,10 +1818,11 @@ $('set-menu').addEventListener('click', e => {
   if (e.target.dataset.remote) {
     const act = e.target.dataset.remote;
     if (act === 'check') { e.stopPropagation(); remoteMenu(); return; }
-    if (act === 'peer' || act === 'bt') {
+    if (act === 'peer' || act === 'bt' || act === 'bt-clear') {
       e.stopPropagation();
       (act === 'peer' ? api().set_peer($('peer-addr').value, $('peer-token').value)
-                      : api().set_bluetooth($('bt-peer').value, $('bt-ch').value, $('bt-peer-ch').value)).then(r => {
+       : act === 'bt' ? api().set_bluetooth($('bt-peer').value, $('bt-ch').value, $('bt-peer-ch').value)
+       : api().set_bluetooth('', '', '')).then(r => {
         if (r.error) { $('remote-msg').style.color = ''; $('remote-msg').textContent = r.error; return; }
         remoteMenu(r).then(() => { $('remote-msg').style.color = 'var(--grey)'; $('remote-msg').textContent = r.note || 'saved'; });
       });

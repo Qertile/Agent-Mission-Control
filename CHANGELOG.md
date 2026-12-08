@@ -2,6 +2,13 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-08 – untagged: Clear for the Bluetooth backup
+
+### Added
+- `⚙` → *Remote Access* → *Bluetooth backup* → *Clear* (shown when one is set): removes the
+  `"bluetooth"` block, so messages go over Tailscale only, as when it names a computer that is
+  not the Tailscale one; it says to restart AMC to stop listening.
+
 ## 2026-12-08 – untagged: a download button on the remote desktop
 
 ### Added
