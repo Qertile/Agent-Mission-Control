@@ -84,7 +84,13 @@ def run(what, timeout=90):
     fd, out = tempfile.mkstemp(prefix='amc-agy-', suffix='.json')
     os.close(fd)
     try:
-        proc = _start([sys.executable, os.path.join(HERE, 'agy_call.py'), what, out], desktop)
+        argv = [sys.executable, os.path.join(HERE, 'agy_call.py'), what, out]
+        # Through conhost.exe: a console started the usual way is handed, on Windows 11, to
+        # Windows Terminal (the default terminal), which COM starts on the screen, not on this
+        # desktop; conhost.exe named itself keeps the console its own (seen on a Windows 11
+        # PC: the usual way showed on the screen, through conhost.exe nothing did).
+        conhost = os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'System32', 'conhost.exe')
+        proc = _start(([conhost] if os.path.exists(conhost) else []) + argv, desktop)
         if not proc:
             return None, False
         try:
