@@ -2,6 +2,23 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-09 – v5.6.0: groups of computers; the agy window on Windows 11
+
+Brings the groups below (`43a08c0`), and:
+
+### Changed
+- The link above Tasks has a row for each other computer: the one in use, then each group
+  member, with its group's name; each row has its own colour, arrows and latest messages
+  (hover). The Tailscale / Bluetooth icon comes before the name, so a long name cannot hide it.
+
+### Fixed
+- Windows 11: the agy window still came up on the screen (issue #6). Windows 11 hands a new
+  console to Windows Terminal, which COM starts on the screen, not on AMC's hidden desktop.
+  The helper now starts through `conhost.exe`, which keeps the console its own. Checked on a
+  Windows 11 PC (build 26300): a console started on the hidden desktop the usual way showed on
+  the screen, through `conhost.exe` it did not, and waiting on `conhost.exe` waits for the
+  program inside (4.1 s, its result written).
+
 ## 2026-12-09 – untagged: groups of computers
 
 ### Added

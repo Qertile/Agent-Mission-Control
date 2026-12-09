@@ -17,7 +17,8 @@ side in the same folders (see [Linux](#linux)), so there is no separate Linux br
 
 | Tag | What it is |
 |---|---|
-| `v5.5.0` (current) | `v5.4.1` plus ⚙ → Remote Access keeping each linked computer (Tailscale and Bluetooth), named, with *Use* and *Forget*, so a computer's address and token are entered once; `bt_send.py` is now `peer_send.py` (the old name still works). See `CHANGELOG.md`. |
+| `v5.6.0` (current) | `v5.5.0` plus groups of computers (⚙ → Remote Access → Groups: invite, Allow / Deny, `peer_send.py "<computer>/<tab>"`), a link row above Tasks for each computer, and on Windows 11 no agy window (issue #6, through `conhost.exe`). See `CHANGELOG.md`. |
+| `v5.5.0` | `v5.4.1` plus ⚙ → Remote Access keeping each linked computer (Tailscale and Bluetooth), named, with *Use* and *Forget*, so a computer's address and token are entered once; `bt_send.py` is now `peer_send.py` (the old name still works). See `CHANGELOG.md`. |
 | `v5.4.1` | `v5.4.0` plus, on Windows, no agy window flashing up: AMC's agy calls run on a desktop that is never shown (issue #6). See `CHANGELOG.md`. |
 | `v5.4.0` | `v5.3.0` plus a download button on the remote desktop (a file, or a folder as a zip, picked from that computer's folders, sorted by name or time), *Clear* for the Bluetooth backup, and on Windows `agy models` in a hidden console (issue #6). See `CHANGELOG.md`. |
 | `v5.3.0` | `v5.2.1` plus `uninstall.bat` on Windows, Claude Code installed into the user's folder even where another app set HOME elsewhere, the link above Tasks with Tailscale alone, and the tab-switch gesture no longer pasting in a terminal. See `CHANGELOG.md`. |
@@ -479,8 +480,9 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   rune for Bluetooth; before any, the way tried first) show
   the link: the line between them green when the latest message went through, red when it
   failed, yellow before any, grey and dotted when this AMC is not listening; a breathing dashed
-  arrow runs right while this computer sends and left while it receives. Hover for the channels
-  and the latest 20 messages. Only that address may connect; what it sends is typed into a session, so keep it off
+  arrow runs right while this computer sends and left while it receives. With groups, each
+  other computer has a row of its own, its group's name after its name; the icon for the way
+  comes before the name. Hover a row for its channels and its latest messages. Only that address may connect; what it sends is typed into a session, so keep it off
   with strangers near.
 - **Messages to the other computer's AMC, over Tailscale:** the same `peer_send.py` goes over
   Tailscale first when its part of `⚙` → *Remote Access* is set, and over Bluetooth (the
@@ -753,7 +755,8 @@ Windows 和 Linux 版放在同一個分支 `master`：兩個平台的檔案並�
 
 | Tag | 內容 |
 |---|---|
-| `v5.5.0`（目前） | `v5.4.1` 再加上：⚙ → Remote Access 會記住連過的電腦（Tailscale 和藍牙），列出名稱，按 *Use* 切換、*Forget* 刪除，位址和 token 只要輸入一次；`bt_send.py` 改名為 `peer_send.py`（舊名仍可用）。詳見 `CHANGELOG.md`。 |
+| `v5.6.0`（目前） | `v5.5.0` 再加上：電腦群組（⚙ → Remote Access → Groups：邀請、Allow / Deny、`peer_send.py "<電腦>/<分頁>"`），Tasks 上方每台電腦各一行連線圖，以及 Windows 11 不再跳出 agy 視窗（issue #6，改經由 `conhost.exe`）。詳見 `CHANGELOG.md`。 |
+| `v5.5.0` | `v5.4.1` 再加上：⚙ → Remote Access 會記住連過的電腦（Tailscale 和藍牙），列出名稱，按 *Use* 切換、*Forget* 刪除，位址和 token 只要輸入一次；`bt_send.py` 改名為 `peer_send.py`（舊名仍可用）。詳見 `CHANGELOG.md`。 |
 | `v5.4.1` | `v5.4.0` 再加上：Windows 上不再跳出 agy 視窗，AMC 呼叫 agy 改在一個不會顯示的桌面上執行（issue #6）。詳見 `CHANGELOG.md`。 |
 | `v5.4.0` | `v5.3.0` 再加上：遠端桌面的下載按鈕（從那台的資料夾挑檔案，或把資料夾打包成 zip，可照名稱或時間排序）、藍牙備援的 *Clear*，以及 Windows 上 `agy models` 改在隱藏的 console 執行（issue #6）。詳見 `CHANGELOG.md`。 |
 | `v5.3.0` | `v5.2.1` 再加上：Windows 的 `uninstall.bat`；即使其他軟體把 HOME 改到別處，Claude Code 也會裝在使用者資料夾；只設 Tailscale 時也顯示 Tasks 上方的連線圖；切換分頁的手勢不再把剪貼簿貼進終端機。詳見 `CHANGELOG.md`。 |
@@ -1106,7 +1109,8 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   WinError 10048，原因還不知道。Tasks 上方會畫出兩台電腦（左邊是這台），對方名稱後面的圖示是最近一則訊息走的路
   （點陣是 Tailscale、ᛒ 是藍牙；還沒有訊息時，標的是會先試的那條）：中間的線在最近一則訊息成功時是綠色、
   失敗時是紅色、還沒有訊息時是黃色，這台沒在監聽時是灰色點線；這台在送時有一條一明一暗的虛線箭頭往右流，在收時
-  往左流。滑鼠停在上面會顯示頻道和最近 20 筆訊息。只接受那個位址連進來；收到的文字會打進那個 session，
+  往左流。有群組時，每一台其他電腦各一行，名稱後面寫它所在的群組；走哪條路的圖示放在名稱前面。滑鼠停在某一行上
+  會顯示它的頻道和最近的訊息。只接受那個位址連進來；收到的文字會打進那個 session，
   所以不要在有陌生人靠近的地方開著。
 - **透過 Tailscale 傳訊息到另一台電腦的 AMC**：同一個 `peer_send.py`，在 `⚙` → *Remote Access* 的
   Tailscale 那段設定好之後會先走 Tailscale，連不上對方的 AMC 時才改走藍牙（下面的 *Bluetooth backup* 那段）。
