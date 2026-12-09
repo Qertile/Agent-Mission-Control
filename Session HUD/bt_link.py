@@ -13,11 +13,13 @@ known, so 7 is better left out.
 
 A message is one line of JSON each way: {"to", "text", "from", "device"} in, {"error"} back,
 once the receiving AMC has typed it into its tab (amc_web.py, Api.send) or failed to.
-bt_send.py hands a message to this computer's AMC, which sends it with ask().
+peer_send.py hands a message to this computer's AMC, which sends it with ask().
 """
 
 import json
 import socket
+import subprocess
+import sys
 import threading
 import time
 from collections import deque
@@ -48,6 +50,31 @@ def _note(way, tab, err, device=None, via='Bluetooth'):
 def peer_channel(conf):
     """The channel the other computer listens on (hud-config.json "bluetooth")."""
     return conf.get('peerChannel', conf.get('channel', CHANNEL))
+
+
+def paired_names():
+    """{Bluetooth address: name} of the devices paired with this computer, or {}."""
+    names = {}
+    try:
+        if sys.platform == 'win32':
+            import winreg
+            root = r'SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Devices'
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, root) as key:
+                for i in range(winreg.QueryInfoKey(key)[0]):
+                    mac = winreg.EnumKey(key, i)
+                    with winreg.OpenKey(key, mac) as dev:
+                        name = winreg.QueryValueEx(dev, 'Name')[0]
+                    addr = ':'.join(mac[j:j + 2] for j in range(0, 12, 2)).upper()
+                    names[addr] = name.rstrip(b'\0').decode('utf-8', 'replace') if isinstance(name, bytes) else str(name)
+        else:
+            out = subprocess.run(['bluetoothctl', 'devices', 'Paired'], capture_output=True, text=True, timeout=10).stdout
+            for line in out.splitlines():
+                parts = line.split(' ', 2)
+                if len(parts) == 3 and parts[0] == 'Device':
+                    names[parts[1].upper()] = parts[2].strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return names
 
 
 def _family():

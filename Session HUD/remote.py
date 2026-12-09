@@ -158,6 +158,21 @@ def tailscale_ip():
     return lines[0] if out.returncode == 0 and lines else None
 
 
+def tailscale_names():
+    """{Tailscale IPv4 address: device name} of the devices on this Tailscale network, or {}."""
+    try:
+        out = subprocess.run(['tailscale', 'status', '--json'], capture_output=True, text=True, timeout=10,
+                             **({'creationflags': 0x08000000} if sys.platform == 'win32' else {}))
+        status = json.loads(out.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return {}
+    names = {}
+    for dev in [status.get('Self') or {}] + list((status.get('Peer') or {}).values()):
+        for ip in dev.get('TailscaleIPs') or []:
+            names[ip] = dev.get('HostName') or dev.get('DNSName', '').split('.')[0]
+    return names
+
+
 def start(api, conf, web_dir):
     """Serves the phone page in the background when `conf` (hud-config.json's "remote") has a
     token, and the remote desktop page too when it has a "desktopPort". Without a "host" it
@@ -448,7 +463,7 @@ def handler(api, conf, web_dir):
             if self.path == '/api/task-send':
                 text = str(body.get('text', '')).strip()
                 return self.reply(200, {'error': api.send('Task Reminder', text) if text else 'empty'})
-            if self.path == '/api/peer-message':  # bt_send.py on the other computer, over Tailscale
+            if self.path == '/api/peer-message':  # peer_send.py on the other computer, over Tailscale
                 return self.reply(200, {'error': api._peer_deliver(body, 'Tailscale'),
                                         'device': socket.gethostname()})
             if self.path == '/api/send':

@@ -27,7 +27,7 @@ def main():
 
 
 def drop(msg, wait=WAIT):
-    """Leaves `msg` for the running AMC and waits for its answer (bt_send.py uses it too).
+    """Leaves `msg` for the running AMC and waits for its answer (peer_send.py uses it too).
     Prints "sent" or what went wrong; returns the exit code."""
     os.makedirs(INBOX, exist_ok=True)
     name = uuid.uuid4().hex

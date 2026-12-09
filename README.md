@@ -460,14 +460,16 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   asks first in the menu: click it again to end it.
 - **Messages to the other computer's AMC, over Bluetooth:** with an AMC on each of two
   computers, a session on one can message a tab on the other:
-  `python3 "Session HUD/bt_send.py" "<tab name there>" "<message>"` (prints `sent` or what went
-  wrong). It goes through this AMC, Bluetooth RFCOMM channel 7, and the other AMC, which types
+  `python3 "Session HUD/peer_send.py" "<tab name there>" "<message>"` (prints `sent` or what went
+  wrong; `bt_send.py`, its old name, still works). It goes through this AMC, Bluetooth RFCOMM channel 7, and the other AMC, which types
   it into that tab (waking it first), headed with the sending tab, its computer and the full
   command to answer with. Setup: pair the two computers in the system, then on each, in `⚙` →
   *Remote Access* → *Bluetooth backup*, the other one's Bluetooth address and the two channels,
   *Save*, and restart AMC (kept in `Session HUD/hud-config.json` as
-  `"bluetooth": {"peer": "AA:BB:CC:DD:EE:FF", "channel": 11, "peerChannel": 8}`). *Clear* there
-  turns the backup off (messages then go over Tailscale only; restart AMC to stop listening).
+  `"bluetooth": {"peer": "AA:BB:CC:DD:EE:FF", "channel": 11, "peerChannel": 8}`). Each computer
+  linked is kept in a list there (`"btPeers"`), named as paired: *Use* on one makes it the one in
+  use (restart AMC to listen for it), *Forget* removes it, and forgetting the one in use turns
+  the backup off (messages then go over Tailscale only; restart AMC to stop listening).
   `"channel"` is where this computer listens and `"peerChannel"` where the other does, so they
   are set crosswise: 11 and 8 on one, 8 and 11 on the other (the pair that works between Linux
   and Windows). Avoid channel 7: Windows connecting to it on Linux failed (WinError 10048) for a
@@ -479,14 +481,16 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   arrow runs right while this computer sends and left while it receives. Hover for the channels
   and the latest 20 messages. Only that address may connect; what it sends is typed into a session, so keep it off
   with strangers near.
-- **Messages to the other computer's AMC, over Tailscale:** the same `bt_send.py` goes over
+- **Messages to the other computer's AMC, over Tailscale:** the same `peer_send.py` goes over
   Tailscale first when its part of `⚙` → *Remote Access* is set, and over Bluetooth (the
   *Bluetooth backup* part below it) only when the other AMC cannot be reached that way. Setup,
   on each computer: turn remote access on, click *Copy this computer's token*, and on the other
-  one paste it under *Its token* with this computer's Tailscale address, then *Save*. Both are kept in
-  `hud-config.json` as `"peer"` (never committed). The token gives full control of the AMC it
+  one paste it under *Its token* with this computer's Tailscale address, then *Save*. Each computer
+  linked once is kept, named by its Tailscale device name, so going back to it needs no address
+  or token again: *Use* makes it the one messages go to, *Forget* removes its token from here.
+  They are kept in `hud-config.json` as `"peers"`, the one in use as `"peer"` (never committed). The token gives full control of the AMC it
   belongs to: after *New token* on one computer, paste the new one on the other. The message is
-  headed `via bt_send (Tailscale)` or `(Bluetooth)`, and the link above Tasks shows both. It shows with
+  headed `via peer_send (Tailscale)` or `(Bluetooth)`, and the link above Tasks shows both. It shows with
   Tailscale alone too, grey while this computer's remote access is off (no messages can come in).
 - **Session list:** double-click a session to show its tab (a session with no terminal,
   such as a scheduled `claude -p` job, says it is a background job). Right-click for Copy,
@@ -1078,11 +1082,12 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   回答、勾了 *Keep awake*、或還有它啟動的指令在跑的 session 會跳過，原因寫在 Session Monitor 下方。
   對在跑或在等你回答的 session 按 *Terminate*，選單會先問一次：再按一次才會結束它。
 - **透過藍牙傳訊息到另一台電腦的 AMC**：兩台各跑一個 AMC 時，一台的 session 可以傳訊息到另一台的分頁：
-  `python3 "Session HUD/bt_send.py" "<另一台的分頁名稱>" "<訊息>"`（會印出 `sent` 或失敗原因）。
+  `python3 "Session HUD/peer_send.py" "<另一台的分頁名稱>" "<訊息>"`（會印出 `sent` 或失敗原因；舊名 `bt_send.py` 也還能用）。
   訊息會經過這台的 AMC、藍牙 RFCOMM 頻道 7，到另一台的 AMC，由它打進那個分頁（休眠中會先叫醒），
   開頭寫著寄件的分頁、電腦和回覆用的完整指令，所以對方照著跑就能回覆。設定：兩台先在系統裡配對，再在各自的
-  `⚙` → *Remote Access* → *Bluetooth backup* 填對方的藍牙位址和兩個頻道，按 *Save*（按 *Clear* 會關掉藍牙備援，
-  之後只走 Tailscale；重開 AMC 才會停止監聽），然後重開 AMC（存在
+  `⚙` → *Remote Access* → *Bluetooth backup* 填對方的藍牙位址和兩個頻道，按 *Save*，然後重開 AMC。連過的每一台都會留在清單裡（`"btPeers"`），名稱用系統配對時的名字：
+  按 *Use* 換成那台（重開 AMC 才會改聽它），按 *Forget* 從清單刪掉；刪掉正在用的那台就等於關掉藍牙備援，
+  之後只走 Tailscale（重開 AMC 才會停止監聽）。設定（存在
   `Session HUD/hud-config.json` 的 `"bluetooth": {"peer": "<對方的藍牙位址>", "channel": 11, "peerChannel": 8}`）。`"channel"` 是這台等連線的頻道，`"peerChannel"` 是對方等連線的頻道，所以兩台交叉設定：一台 11
   和 8，另一台 8 和 11（Linux 和 Windows 之間實測可用的組合）。不要用頻道 7：Windows 連到 Linux 的 7 會出現
   WinError 10048，原因還不知道。Tasks 上方會畫出兩台電腦（左邊是這台），對方名稱後面的圖示是最近一則訊息走的路
@@ -1090,11 +1095,13 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   失敗時是紅色、還沒有訊息時是黃色，這台沒在監聽時是灰色點線；這台在送時有一條一明一暗的虛線箭頭往右流，在收時
   往左流。滑鼠停在上面會顯示頻道和最近 20 筆訊息。只接受那個位址連進來；收到的文字會打進那個 session，
   所以不要在有陌生人靠近的地方開著。
-- **透過 Tailscale 傳訊息到另一台電腦的 AMC**：同一個 `bt_send.py`，在 `⚙` → *Remote Access* 的
+- **透過 Tailscale 傳訊息到另一台電腦的 AMC**：同一個 `peer_send.py`，在 `⚙` → *Remote Access* 的
   Tailscale 那段設定好之後會先走 Tailscale，連不上對方的 AMC 時才改走藍牙（下面的 *Bluetooth backup* 那段）。
   設定方式（兩台各做一次）：打開 remote access，按 *Copy this computer's token*，到另一台的 *Its token* 貼上，
-  並填這台的 Tailscale 位址，按 *Save*。兩者存在 `hud-config.json` 的 `"peer"`（不會 commit）。拿到 token 就能完全控制那台
-  AMC：某一台按了 *New token*，要把新的貼到另一台。訊息開頭會寫 `via bt_send (Tailscale)` 或 `(Bluetooth)`，
+  並填這台的 Tailscale 位址，按 *Save*。連過一次的電腦都會記住，名稱用它在 Tailscale 上的裝置名稱，之後換回那台
+  不用再填位址和 token：按 *Use* 就改送到那台，按 *Forget* 會把它的 token 從這台刪掉。存在 `hud-config.json` 的
+  `"peers"`，正在用的那台是 `"peer"`（不會 commit）。拿到 token 就能完全控制那台
+  AMC：某一台按了 *New token*，要把新的貼到另一台。訊息開頭會寫 `via peer_send (Tailscale)` 或 `(Bluetooth)`，
   Tasks 上方的連線圖兩種都會顯示。只設 Tailscale 也會顯示；這台的 remote access 關著時是灰色（對方的訊息進不來）。
 - **Session 清單**：雙擊 session 會切到它的分頁（沒有終端機的 session，例如排程跑的
   `claude -p`，會顯示它是背景工作）。右鍵有 Copy、Copy all rows、

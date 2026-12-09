@@ -2,6 +2,22 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-09 – untagged: linked computers kept; bt_send.py is now peer_send.py
+
+### Added
+- ⚙ → Remote Access keeps each computer linked, over Tailscale and over Bluetooth, in a list
+  (`"peers"` and `"btPeers"` in hud-config.json): a computer is linked once, by its address and
+  token (or Bluetooth address and channel), named by its Tailscale device name or its paired
+  Bluetooth name; after that *Use* makes it the one in use and *Forget* removes it. The one in
+  use stays `"peer"` / `"bluetooth"`, so sending is unchanged, and a computer set before joins
+  the list by itself. Switching over Bluetooth still needs AMC's restart, as before; over
+  Tailscale it is at once. The Bluetooth *Clear* button gave way to *Forget*.
+
+### Changed
+- `bt_send.py` is now `peer_send.py`, as it goes over Tailscale first and Bluetooth only as the
+  backup; messages are headed `via peer_send (…)` and say to answer with `peer_send.py`.
+  `bt_send.py` stays as its old name, so commands and rules written with it keep working.
+
 ## 2026-12-09 – v5.4.1: Windows, no agy window flashing up (issue #6 closed)
 
 Brings the untagged fix below, since v5.4.0: AMC's agy calls on a desktop that is never

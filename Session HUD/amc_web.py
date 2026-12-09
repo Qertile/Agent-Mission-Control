@@ -915,10 +915,18 @@ class Api:
         conf = self._config.get('remote') or {}
         on = bool(conf.get('token')) and getattr(self, '_remote_on', False)
         peer, bt = self._config.get('peer') or {}, self._config.get('bluetooth') or {}
+        # A computer linked before the list kept names: its Tailscale device name.
+        bt_names = bt_link.paired_names() if any(not p.get('name') for p in self._bt_peers()) else {}
+        names = remote.tailscale_names() if installed and any(not p.get('name') for p in self._peers()) else {}
         out = {'installed': installed, 'ip': ip, 'on': on, 'phone': '', 'desktop': '',
                'token': conf.get('token', '') if on else '',
                'peer': {'address': peer.get('address', ''), 'token': bool(peer.get('token'))},
-               'bluetooth': {k: bt.get(k) for k in ('peer', 'channel', 'peerChannel')}}
+               'peers': [{'name': p.get('name') or names.get(p['address']) or p['address'], 'address': p['address'],
+                          'active': p['address'] == peer.get('address')} for p in self._peers()],
+               'bluetooth': {k: bt.get(k) for k in ('peer', 'channel', 'peerChannel')},
+               'btPeers': [{'name': p.get('name') or bt_names.get(p['peer']) or p['peer'], 'address': p['peer'],
+                            'channel': p['peerChannel'], 'active': p['peer'] == bt.get('peer')}
+                           for p in self._bt_peers()]}
         if on and ip:
             host = conf.get('host') or ip
             out['phone'] = f"http://{host}:{conf.get('port') or remote.PORT}/#t={conf['token']}"
@@ -989,67 +997,146 @@ class Api:
         conf['token'] = token
         return self.remote_access()
 
-    def set_peer(self, address, token):
-        """⚙ → Remote Access → Other computer: its Tailscale address and its remote access token,
-        pasted by hand, kept as "peer" in hud-config.json; bt_send.py tries this way first. An
-        empty token keeps the one kept; both empty forget the other computer."""
-        address, token = str(address or '').strip(), str(token or '').strip()
+    # ⚙ → Remote Access → Linked computers: each one linked is kept in hud-config.json's
+    # "peers" ({name, address, token}), so going back to one needs no address or token again;
+    # "peer" is the one in use, which peer_send.py sends to over Tailscale.
+
+    def _peers(self, config=None):
+        """The linked computers, with the one in use from before there was a list among them."""
+        config = config if config is not None else self._config
+        peers = [p for p in (config.get('peers') or []) if p.get('address')]
+        peer = config.get('peer') or {}
+        if peer.get('address') and not any(p['address'] == peer['address'] for p in peers):
+            peers.append({'address': peer['address'], 'token': peer.get('token', '')})
+        return peers
+
+    def _save_peers(self, peers, active):
         path = os.path.join(HERE, 'hud-config.json')
         config = load_json(path) or {}
-        peer = config.get('peer') or {}
-        if not address and not token:
-            config.pop('peer', None)
-        elif not address or not (token or peer.get('token')):
-            return {'error': 'both its Tailscale address and its token are needed'}
+        config['peers'] = peers
+        if not peers:
+            config.pop('peers', None)
+        if active:
+            config['peer'] = {k: active[k] for k in ('address', 'token')}
         else:
-            config['peer'] = {**peer, 'address': address, **({'token': token} if token else {})}
+            config.pop('peer', None)
         with open(path + '.tmp', 'w', encoding='utf-8') as f:
             json.dump(config, f, ensure_ascii=False, indent=2)
             f.write('\n')
         os.replace(path + '.tmp', path)
-        if 'peer' in config:
-            self._config['peer'] = config['peer']
-        else:
-            self._config.pop('peer', None)
+        for k in ('peers', 'peer'):
+            if k in config:
+                self._config[k] = config[k]
+            else:
+                self._config.pop(k, None)
         return self.remote_access()
 
-    def set_bluetooth(self, peer, channel, peer_channel):
-        """⚙ → Remote Access → Bluetooth backup: the other computer's Bluetooth address and the
-        channels (this one listens on `channel`, the other on `peer_channel`), kept as
-        "bluetooth" in hud-config.json. An empty address forgets it. Sending follows at once;
-        listening on a new address or channel waits for AMC's restart."""
-        peer = str(peer or '').strip().upper()
+    def set_peer(self, address, token):
+        """Links a computer: its Tailscale address and its remote access token, pasted once, then
+        the one in use. Its name is its Tailscale device name. An empty token keeps the one kept
+        for that address."""
+        address, token = str(address or '').strip(), str(token or '').strip()
+        peers = self._peers()
+        old = next((p for p in peers if p['address'] == address), None)
+        if not address or not (token or (old or {}).get('token')):
+            return {'error': 'both its Tailscale address and its token are needed'}
+        entry = {'name': remote.tailscale_names().get(address) or (old or {}).get('name') or address,
+                 'address': address, 'token': token or old['token']}
+        peers = [p for p in peers if p['address'] != address] + [entry]
+        return self._save_peers(peers, entry)
+
+    def use_peer(self, address):
+        """A linked computer becomes the one messages go to, with its kept token."""
+        peers = self._peers()
+        entry = next((p for p in peers if p['address'] == address), None)
+        if not entry:
+            return {'error': f'{address} is not linked'}
+        return self._save_peers(peers, entry)
+
+    def forget_peer(self, address):
+        """Unlinks a computer: its token is gone from here. When it was the one in use, none is."""
+        peers = self._peers()
+        active = (self._config.get('peer') or {}).get('address')
+        rest = [p for p in peers if p['address'] != address]
+        keep = next((p for p in rest if p['address'] == active), None)
+        return self._save_peers(rest, keep)
+
+    # ⚙ → Remote Access → Bluetooth backup: each computer linked is kept in hud-config.json's
+    # "btPeers" ({name, peer, peerChannel}); "bluetooth" holds the one in use and the channel
+    # this computer listens on, which bt_link reads.
+
+    def _bt_peers(self, config=None):
+        config = config if config is not None else self._config
+        peers = [p for p in (config.get('btPeers') or []) if p.get('peer')]
+        bt = config.get('bluetooth') or {}
+        if bt.get('peer') and not any(p['peer'] == bt['peer'] for p in peers):
+            peers.append({'peer': bt['peer'], 'peerChannel': bt_link.peer_channel(bt)})
+        return peers
+
+    def _save_bt(self, peers, active, channel=None):
         path = os.path.join(HERE, 'hud-config.json')
         config = load_json(path) or {}
-        if peer:
-            if not re.fullmatch(r'([0-9A-F]{2}:){5}[0-9A-F]{2}', peer):
-                return {'error': 'a Bluetooth address is six pairs, as AA:BB:CC:DD:EE:FF'}
-            try:
-                channel, peer_channel = int(channel), int(peer_channel)
-            except (TypeError, ValueError):
-                return {'error': 'the channels are numbers, 1 to 30'}
-            if not (1 <= channel <= 30 and 1 <= peer_channel <= 30):
-                return {'error': 'the channels are numbers, 1 to 30'}
-            config['bluetooth'] = {**(config.get('bluetooth') or {}), 'peer': peer,
-                                   'channel': channel, 'peerChannel': peer_channel}
+        old = dict(self._config.get('bluetooth') or {})
+        bt = {k: v for k, v in (config.get('bluetooth') or {}).items() if k not in ('peer', 'peerChannel')}
+        if channel is not None:
+            bt['channel'] = channel
+        if active:
+            bt.update(peer=active['peer'], peerChannel=active['peerChannel'])
+        config['btPeers'] = peers
+        if not peers:
+            config.pop('btPeers', None)
+        if bt:
+            config['bluetooth'] = bt
         else:
             config.pop('bluetooth', None)
         with open(path + '.tmp', 'w', encoding='utf-8') as f:
             json.dump(config, f, ensure_ascii=False, indent=2)
             f.write('\n')
         os.replace(path + '.tmp', path)
-        old = self._config.get('bluetooth') or {}
-        if 'bluetooth' in config:
-            self._config['bluetooth'] = config['bluetooth']
-        else:
-            self._config.pop('bluetooth', None)
+        for k in ('btPeers', 'bluetooth'):
+            if k in config:
+                self._config[k] = config[k]
+            else:
+                self._config.pop(k, None)
         new = self._config.get('bluetooth') or {}
         out = self.remote_access()
         if (old.get('peer'), old.get('channel')) != (new.get('peer'), new.get('channel')) and new.get('peer'):
             out['note'] = 'saved: restart AMC (⚙ → Restart) to listen with it'
         elif old.get('peer') and not new.get('peer'):
-            out['note'] = 'cleared: no more messages go over Bluetooth; restart AMC (⚙ → Restart) to stop listening'
+            out['note'] = 'no Bluetooth backup now: restart AMC (⚙ → Restart) to stop listening'
         return out
+
+    def set_bluetooth(self, peer, channel, peer_channel):
+        """Links a computer over Bluetooth (paired first): its address and the channels (this one
+        listens on `channel`, the other on `peer_channel`), then the one in use. Its name is
+        its paired device name."""
+        peer = str(peer or '').strip().upper()
+        if not re.fullmatch(r'([0-9A-F]{2}:){5}[0-9A-F]{2}', peer):
+            return {'error': 'a Bluetooth address is six pairs, as AA:BB:CC:DD:EE:FF'}
+        try:
+            channel, peer_channel = int(channel), int(peer_channel)
+        except (TypeError, ValueError):
+            return {'error': 'the channels are numbers, 1 to 30'}
+        if not (1 <= channel <= 30 and 1 <= peer_channel <= 30):
+            return {'error': 'the channels are numbers, 1 to 30'}
+        peers = self._bt_peers()
+        old = next((p for p in peers if p['peer'] == peer), {})
+        entry = {'name': bt_link.paired_names().get(peer) or old.get('name') or peer,
+                 'peer': peer, 'peerChannel': peer_channel}
+        return self._save_bt([p for p in peers if p['peer'] != peer] + [entry], entry, channel)
+
+    def use_bluetooth(self, peer):
+        peers = self._bt_peers()
+        entry = next((p for p in peers if p['peer'] == peer), None)
+        if not entry:
+            return {'error': f'{peer} is not linked'}
+        return self._save_bt(peers, entry)
+
+    def forget_bluetooth(self, peer):
+        """Unlinks a computer over Bluetooth; when it was the one in use, none is."""
+        active = (self._config.get('bluetooth') or {}).get('peer')
+        rest = [p for p in self._bt_peers() if p['peer'] != peer]
+        return self._save_bt(rest, next((p for p in rest if p['peer'] == active), None))
 
     def set_developer_mode(self, on):
         """⚙ → Developer mode, kept as "developerMode" in hud-config.json (this computer only).
@@ -2462,7 +2549,7 @@ class Api:
             pass
 
     def _bt_send(self, to, text, sender):
-        """bt_send.py: the message to the other computer's AMC, over Tailscale when ⚙ → Remote
+        """peer_send.py: the message to the other computer's AMC, over Tailscale when ⚙ → Remote
         Access → Other computer is set, else (or when that one cannot be reached) over
         Bluetooth (bt_link)."""
         msg = {'to': to, 'text': text, 'from': sender or 'a session', 'device': socket.gethostname()}
@@ -2519,12 +2606,12 @@ class Api:
         if not text:
             return 'empty message'
         sender, device = str(msg.get('from') or 'a session'), str(msg.get('device') or 'the other computer')
-        reply = f'python "{os.path.join(HERE, "bt_send.py")}" "{sender}" "<answer>"'
+        reply = f'python "{os.path.join(HERE, "peer_send.py")}" "{sender}" "<answer>"'
         if via == 'Bluetooth':                  # bt_link counts and notes its own
-            return self.send(to, f'[message from {sender} on {device} via bt_send ({via}); answer with: {reply}] {text}')
+            return self.send(to, f'[message from {sender} on {device} via peer_send ({via}); answer with: {reply}] {text}')
         bt_link._move('in', 1)
         try:
-            err = self.send(to, f'[message from {sender} on {device} via bt_send ({via}); answer with: {reply}] {text}')
+            err = self.send(to, f'[message from {sender} on {device} via peer_send ({via}); answer with: {reply}] {text}')
         finally:
             bt_link._move('in', -1)
         bt_link._note('in', f'{sender} → {to}', err, device, 'Tailscale')
@@ -2560,7 +2647,7 @@ class Api:
         # (the page asks once a second).
         recent = lambda way: bt_link.moving[way] > 0 or any(
             e['way'] == way and time.time() - e['at'] < 3 for e in list(bt_link.events))
-        # How the latest message went, or before any, the way bt_send.py tries first.
+        # How the latest message went, or before any, the way peer_send.py tries first.
         events = list(bt_link.events)
         via = events[-1]['via'] if events else ('Tailscale' if net else 'Bluetooth')
         return {'peer': conf.get('peer'), 'address': net, 'name': bt_link.peer_name['name'], 'host': socket.gethostname(), 'via': via,
