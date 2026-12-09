@@ -197,19 +197,20 @@
   /* Above Tasks, the other computer's AMC over Bluetooth (peer_send.py): this computer on the left, the
      other on the right, the line between coloured by how the latest message went, and a
      breathing dashed arrow each way a message is on its way; the list on hover. */
-  #bt-mark { font-size: 12px; cursor: default; white-space: nowrap; overflow: hidden; color: var(--desc);
-             display: flex; align-items: center; gap: 6px; padding: 3px 8px; background: var(--bar);
+  #bt-mark { font-size: 12px; cursor: default; color: var(--desc); padding: 2px 8px; background: var(--bar);
              border-bottom: 1px solid var(--bg); }
+  #bt-mark .bt-row { white-space: nowrap; overflow: hidden; display: flex; align-items: center; gap: 6px; padding: 1px 0; }
   #bt-mark svg { display: block; overflow: visible; }
   #bt-mark .pc { fill: none; stroke: var(--desc); stroke-width: 1.5; }
   #bt-mark .link { stroke-width: 2; }
   #bt-mark .arrow { display: none; stroke-width: 2; stroke-dasharray: 4 3; animation: bt-flow 0.6s linear infinite, bt-breathe 1.6s ease-in-out infinite; }
   #bt-mark .arrow polygon { stroke: none; }
-  #bt-mark.sending .arrow.out, #bt-mark.receiving .arrow.back { display: inline; }
-  #bt-mark.sending .link, #bt-mark.receiving .link { opacity: 0.25; }
-  #bt-mark.off .link { stroke-dasharray: 2 3; }
-  #bt-mark.off .name { text-decoration: line-through; }
+  #bt-mark .bt-row.sending .arrow.out, #bt-mark .bt-row.receiving .arrow.back { display: inline; }
+  #bt-mark .bt-row.sending .link, #bt-mark .bt-row.receiving .link { opacity: 0.25; }
+  #bt-mark .bt-row.off .link { stroke-dasharray: 2 3; }
+  #bt-mark .bt-row.off .name { text-decoration: line-through; }
   #bt-mark .via { color: var(--desc); display: flex; align-items: center; }
+  #bt-mark .grp { color: var(--note, var(--desc)); font-size: 11px; }
   @keyframes bt-flow { to { stroke-dashoffset: -7; } }
   @keyframes bt-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
   #terms { flex: 1; position: relative; min-height: 0; overflow: hidden; }
@@ -2926,8 +2927,8 @@ const BT_PICTURE = `<svg width="92" height="24" viewBox="0 0 92 24">
   <path class="link" d="M25 11.5h42"/>
   <g class="arrow out"><path d="M25 8h36"/><polygon points="61,4.5 67,8 61,11.5"/></g>
   <g class="arrow back"><path d="M67 15h-36"/><polygon points="31,11.5 25,15 31,18.5"/></g>
-</svg><span class="name"></span><span class="via"></span>`;
-// The way the latest message went, after the other computer's name: Bluetooth's rune, or a
+</svg><span class="via"></span><span class="name"></span>`;
+// The way the latest message went, before the other computer's name (so a long name cannot hide it): Bluetooth's rune, or a
 // grid of dots for Tailscale (its network of computers).
 const VIA_ICONS = {
   Bluetooth: '<svg width="12" height="16" viewBox="0 0 12 16"><path d="M2 4.5 L10 11 L6 14.5 V1.5 L10 5 L2 11.5" ' +
@@ -2937,31 +2938,40 @@ const VIA_ICONS = {
                `<circle cx="${x}" cy="${y}" r="1.7" fill="currentColor"${y === 2 || (y === 12 && x !== 7) ? ' opacity="0.35"' : ''}/>`)).join('') +
              '</svg>',
 };
+// One row for each other computer: the one in use (⚙ → Remote Access), then each group member,
+// with the group's name after it.
 function drawBt(bt) {
   const el = $('bt-mark');
   el.style.display = bt ? '' : 'none';
   if (!bt) return;
-  if (!el.querySelector('svg')) el.innerHTML = BT_PICTURE;
-  const last = bt.events[0];
-  const [color, state] = !bt.listening ? ['var(--grey)', `not listening: ${bt.listenError || 'not started'}`]
-    : !last ? ['var(--wait)', 'listening, no message yet']
-    : last.error ? ['var(--red)', 'the latest message failed'] : ['var(--idle)', 'the latest message went through'];
-  const name = bt.name || bt.address || bt.peer;
-  el.classList.toggle('off', !bt.listening);
-  el.classList.toggle('sending', !!bt.sending);
-  el.classList.toggle('receiving', !!bt.receiving);
-  el.querySelector('.link').style.stroke = color;
-  for (const a of el.querySelectorAll('.arrow')) { a.style.stroke = 'var(--accent)'; a.style.fill = 'var(--accent)'; }
-  el.querySelector('.name').textContent = name;
-  const via = el.querySelector('.via');
-  if (via.dataset.via !== bt.via) { via.innerHTML = VIA_ICONS[bt.via] || ''; via.dataset.via = bt.via; }
-  via.title = `over ${bt.via}`;
-  el.title = [`${bt.host} (this computer) ⇄ ${name}: ${state}`,
-              `${bt.events.length ? 'the latest message went' : 'the first message will try'} over ${bt.via}`,
-              ...(bt.address ? [`Tailscale: ${bt.address}`] : []),
-              ...(bt.peer ? [`Bluetooth: ${bt.peer}`,
-                             `this computer listens on channel ${bt.channel}; sends to its channel ${bt.peerChannel}`] : []), '',
-              ...bt.events.map(e => `${e.at}  ${e.way === 'in' ? '←' : '→'} ${e.tab}  ${e.via}  ${e.error || 'ok'}`)].join('\n');
+  const keys = bt.rows.map(r => r.address || r.peer || r.name).join('|');
+  if (el.dataset.keys !== keys) {
+    el.innerHTML = bt.rows.map(() => `<div class="bt-row">${BT_PICTURE}</div>`).join('');
+    el.dataset.keys = keys;
+  }
+  bt.rows.forEach((r, i) => {
+    const row = el.children[i], last = r.events[0];
+    const [color, state] = !r.listening ? ['var(--grey)', `not listening: ${r.listenError || 'not started'}`]
+      : !last ? ['var(--wait)', 'listening, no message yet']
+      : last.error ? ['var(--red)', 'the latest message failed'] : ['var(--idle)', 'the latest message went through'];
+    row.classList.toggle('off', !r.listening);
+    row.classList.toggle('sending', !!r.sending);
+    row.classList.toggle('receiving', !!r.receiving);
+    row.querySelector('.link').style.stroke = color;
+    for (const a of row.querySelectorAll('.arrow')) { a.style.stroke = 'var(--accent)'; a.style.fill = 'var(--accent)'; }
+    const groups = (r.groups || []).map(g => '▣ ' + g).join(' ');
+    row.querySelector('.name').innerHTML = esc(r.name) + (groups ? ` <span class="grp">${esc(groups)}</span>` : '');
+    const via = row.querySelector('.via');
+    if (via.dataset.via !== r.via) { via.innerHTML = VIA_ICONS[r.via] || ''; via.dataset.via = r.via; }
+    via.title = `over ${r.via}`;
+    row.title = [`${bt.host} (this computer) ⇄ ${r.name}: ${state}`,
+                 ...(groups ? [`group: ${(r.groups || []).join(', ')}`] : []),
+                 `${r.events.length ? 'the latest message went' : 'the first message will try'} over ${r.via}`,
+                 ...(r.address ? [`Tailscale: ${r.address}`] : []),
+                 ...(r.peer ? [`Bluetooth: ${r.peer}`,
+                               `this computer listens on channel ${r.channel}; sends to its channel ${r.peerChannel}`] : []), '',
+                 ...r.events.map(e => `${e.at}  ${e.way === 'in' ? '←' : '→'} ${e.tab}  ${e.via}  ${e.error || 'ok'}`)].join('\n');
+  });
 }
 
 async function refresh() {

@@ -33,18 +33,24 @@ LIMIT = 1_000_000   # bytes of one message line
 events = deque(maxlen=20)
 peer_name = {'name': None}
 moving = {'out': 0, 'in': 0}        # messages on their way now, each way (the mark's arrows)
+moving_to = {}                      # the same by the other computer's Tailscale address
 _moving_lock = threading.Lock()
 
 
-def _move(way, step):
+def _move(way, step, addr=None):
     with _moving_lock:
         moving[way] += step
+        if addr:
+            moving_to[(way, addr)] = moving_to.get((way, addr), 0) + step
 
 
-def _note(way, tab, err, device=None, via='Bluetooth'):
-    if device:
+def _note(way, tab, err, device=None, via='Bluetooth', addr=None):
+    """`addr`: the other computer's Tailscale address (a group member's, or the one in use);
+    None over Bluetooth, which is only ever the one in use."""
+    if device and not addr:
         peer_name['name'] = str(device)
-    events.append({'at': time.time(), 'way': way, 'tab': str(tab or ''), 'error': err, 'via': via})
+    events.append({'at': time.time(), 'way': way, 'tab': str(tab or ''), 'error': err, 'via': via,
+                   'addr': addr, 'device': str(device) if device else None})
 
 
 def peer_channel(conf):

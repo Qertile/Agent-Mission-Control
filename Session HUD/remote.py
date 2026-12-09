@@ -465,7 +465,7 @@ def handler(api, conf, web_dir):
                     groups.take(pushed, ip)
                 return self.reply(200, {'group': groups.get(group['name'])})
             if self.path == '/api/group/message':
-                return self.reply(200, {'error': api._peer_deliver(body, 'Tailscale', group=True),
+                return self.reply(200, {'error': api._peer_deliver(body, 'Tailscale', group=True, addr=ip),
                                         'device': socket.gethostname()})
             return self.reply(404, {'error': 'not found'})
 
@@ -496,7 +496,7 @@ def handler(api, conf, web_dir):
                 text = str(body.get('text', '')).strip()
                 return self.reply(200, {'error': api.send('Task Reminder', text) if text else 'empty'})
             if self.path == '/api/peer-message':  # peer_send.py on the other computer, over Tailscale
-                return self.reply(200, {'error': api._peer_deliver(body, 'Tailscale'),
+                return self.reply(200, {'error': api._peer_deliver(body, 'Tailscale', addr=self.client_address[0]),
                                         'device': socket.gethostname()})
             if self.path == '/api/send':
                 text = str(body.get('text', '')).strip()

@@ -2643,7 +2643,8 @@ class Api:
         conf = {'address': address} if address else self._config['peer']
         tab = f"{msg['from']} → {msg['to']}"
         err, device, reached = None, None, False
-        bt_link._move('out', 1)
+        target = conf['address']
+        bt_link._move('out', 1, target)
         try:
             conn = http.client.HTTPConnection(conf['address'], int(conf.get('port') or remote.PORT), timeout=10)
             conn.connect()                      # 10 s for an AMC that is off or out of Tailscale
@@ -2670,14 +2671,14 @@ class Api:
         except (OSError, ValueError) as e:
             err = f"Tailscale: {e} (is the other computer on, with AMC running and remote access on?)"
         finally:
-            bt_link._move('out', -1)
-        bt_link._note('out', tab, err, device, 'Tailscale')
+            bt_link._move('out', -1, target)
+        bt_link._note('out', tab, err, device, 'Tailscale', target)
         return err, reached
 
     def _bt_deliver(self, msg):
         return self._peer_deliver(msg, 'Bluetooth')
 
-    def _peer_deliver(self, msg, via, group=False):
+    def _peer_deliver(self, msg, via, group=False, addr=None):
         """A message from the other computer's AMC (over Bluetooth or Tailscale), typed into the
         tab it names, headed with who sent it and the command to answer it with."""
         to, text = str(msg.get('to', '')), str(msg.get('text', '')).strip()
@@ -2687,12 +2688,12 @@ class Api:
         reply = f'python "{os.path.join(HERE, "peer_send.py")}" "{device + "/" if group else ""}{sender}" "<answer>"'
         if via == 'Bluetooth':                  # bt_link counts and notes its own
             return self.send(to, f'[message from {sender} on {device} via peer_send ({via}); answer with: {reply}] {text}')
-        bt_link._move('in', 1)
+        bt_link._move('in', 1, addr)
         try:
             err = self.send(to, f'[message from {sender} on {device} via peer_send ({via}); answer with: {reply}] {text}')
         finally:
-            bt_link._move('in', -1)
-        bt_link._note('in', f'{sender} → {to}', err, device, 'Tailscale')
+            bt_link._move('in', -1, addr)
+        bt_link._note('in', f'{sender} → {to}', err, device, 'Tailscale', addr)
         return err
 
     def _bt_listen(self):
@@ -2708,33 +2709,62 @@ class Api:
             print(f'bluetooth: cannot listen: {e}', file=sys.stderr, flush=True)
 
     def _bt_view(self):
-        """The link above Tasks: None with no other computer set (Tailscale or Bluetooth), else
-        whether this AMC listens for it (over Bluetooth, or with Tailscale only, its remote
-        access), the channels, the other computer's name once known, and the latest messages
-        each way, newest first."""
+        """The links above Tasks, one row for each other computer: the one in use (Tailscale or
+        Bluetooth, as set in ⚙ → Remote Access) and each member of this computer's groups. Each
+        row: its name, whether this AMC listens for it, how its latest message went, an arrow
+        while one is on its way, and its latest messages, newest first. None with no other
+        computer at all."""
         conf = self._config.get('bluetooth') or {}
         net = (self._config.get('peer') or {}).get('address')
-        if not conf.get('peer') and not net:
-            return None
-        if conf.get('peer'):
-            listening = getattr(self, '_bt_listening', None)
-        else:
-            listening = True if getattr(self, '_remote_on', False) else 'remote access is off'
-
-        # An arrow while a message is on its way, and for 3 s after, so a quick one still shows
-        # (the page asks once a second).
-        recent = lambda way: bt_link.moving[way] > 0 or any(
-            e['way'] == way and time.time() - e['at'] < 3 for e in list(bt_link.events))
-        # How the latest message went, or before any, the way peer_send.py tries first.
+        remote_on = getattr(self, '_remote_on', False)
         events = list(bt_link.events)
-        via = events[-1]['via'] if events else ('Tailscale' if net else 'Bluetooth')
-        return {'peer': conf.get('peer'), 'address': net, 'name': bt_link.peer_name['name'], 'host': socket.gethostname(), 'via': via,
-                'sending': recent('out'), 'receiving': recent('in'),
-                'listening': listening is True,
-                'listenError': listening if isinstance(listening, str) else None,
-                'channel': conf.get('channel', bt_link.CHANNEL), 'peerChannel': bt_link.peer_channel(conf),
-                'events': [{**e, 'at': datetime.fromtimestamp(e['at']).strftime('%H:%M:%S')}
-                           for e in reversed(list(bt_link.events))]}
+        now = time.time()
+
+        def row(name, addrs, via_first, listening, extra, own=lambda e: False):
+            mine = [e for e in events if (e.get('addr') in addrs) or own(e)]
+            recent = lambda way: any(bt_link.moving_to.get((way, a), 0) > 0 for a in addrs if a) or any(
+                e['way'] == way and now - e['at'] < 3 for e in mine)
+            return {'name': name, 'via': mine[-1]['via'] if mine else via_first,
+                    'sending': recent('out'), 'receiving': recent('in'),
+                    'listening': listening is True,
+                    'listenError': listening if isinstance(listening, str) else None,
+                    'events': [{**e, 'at': datetime.fromtimestamp(e['at']).strftime('%H:%M:%S')} for e in reversed(mine)],
+                    **extra}
+
+        rows, taken = [], set()
+        if conf.get('peer') or net:
+            listening = getattr(self, '_bt_listening', None) if conf.get('peer') else (
+                True if remote_on else 'remote access is off')
+            names = {p['address']: p.get('name') for p in self._peers()}
+            r = row(bt_link.peer_name['name'] or names.get(net) or net or conf.get('peer'), {net},
+                    'Tailscale' if net else 'Bluetooth', listening,
+                    {'address': net, 'peer': conf.get('peer'), 'channel': conf.get('channel', bt_link.CHANNEL),
+                     'peerChannel': bt_link.peer_channel(conf)},
+                    own=lambda e: e.get('addr') is None)
+            if bt_link.moving['out'] or bt_link.moving['in']:
+                # Bluetooth's own counts have no address: they are the one in use's.
+                r['sending'] = r['sending'] or bt_link.moving['out'] > sum(v for (w, _), v in bt_link.moving_to.items() if w == 'out')
+                r['receiving'] = r['receiving'] or bt_link.moving['in'] > sum(v for (w, _), v in bt_link.moving_to.items() if w == 'in')
+            rows.append(r)
+            taken.add(net)
+        if self._config.get('groups'):
+            mine = self.groups.me()['address']
+            for g in self.groups.all():
+                for m in g['members']:
+                    if m['address'] == mine:
+                        continue
+                    if m['address'] in taken:
+                        for r in rows:
+                            if r.get('address') == m['address']:
+                                r.setdefault('groups', []).append(g['name'])
+                        continue
+                    taken.add(m['address'])
+                    rows.append(row(m['name'], {m['address']}, 'Tailscale',
+                                    True if remote_on else 'remote access is off',
+                                    {'address': m['address'], 'groups': [g['name']]}))
+        if not rows:
+            return None
+        return {'host': socket.gethostname(), 'rows': rows}
 
     def _tab_of(self, pid):
         """The name of the tab whose process `pid` runs under, or None."""
