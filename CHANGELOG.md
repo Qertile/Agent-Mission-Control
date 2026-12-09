@@ -2,6 +2,21 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-09 – untagged: groups of computers
+
+### Added
+- ⚙ → Remote Access → Groups (`Session HUD/amc_groups.py`): computers whose AMCs may message
+  each other over Tailscale. *Create group*, then *Add computer* lists the AMCs on the Tailscale
+  network (`/api/hello`); *Invite* asks the one picked, whose AMC shows *Allow* / *Deny* at the
+  top of its window; Allow fetches the group from the one that asked, with a one-time code, and
+  every member gets the new list. `peer_send.py "<computer>/<tab>"` sends to a member by its
+  name; the receiver takes it only with the group's key from a member's Tailscale address, so a
+  member removed is refused. Changes go to every member, and each AMC asks the members for the
+  group at start and every 10 minutes, keeping the highest version. Checked with three AMCs on
+  this computer (127.0.0.2/3/4, real HTTP): invite, deny, allow, a message by computer/tab, a
+  wrong invitation code refused, a removed member dropping the group and refused with the old
+  key, leave, and catching up by sync.
+
 ## 2026-12-09 – v5.5.0: linked computers kept; bt_send.py is now peer_send.py
 
 Brings the untagged change below, since v5.4.1.

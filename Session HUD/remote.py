@@ -281,6 +281,8 @@ def handler(api, conf, web_dir):
                     return self.reply(200, f.read(), ctype)
             if not url.path.startswith('/api/'):
                 return self.reply(404, {'error': 'not found'})
+            if url.path == '/api/hello':     # no secret: that an AMC is here, for ⚙ → Groups → Add
+                return self.reply(200, {'amc': True, 'name': socket.gethostname()})
             if not self.allowed():
                 return
             q = {k: v[0] for k, v in parse_qs(url.query).items()}
@@ -439,7 +441,37 @@ def handler(api, conf, web_dir):
             self.reply(200, {'path': path, 'parent': parent if parent != path else None,
                              'sep': os.sep, 'drives': drives, 'entries': entries})
 
+        def group_call(self):
+            """/api/group/*, between the AMCs of a group (amc_groups.py): the group's key and the
+            sender's Tailscale address instead of this computer's token."""
+            groups, ip = api.groups, self.client_address[0]
+            try:
+                body = json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 2_000_000)) or b'{}')
+            except ValueError:
+                return self.reply(400, {'error': 'bad json'})
+            if self.path == '/api/group/invite':
+                err = groups.invited(body, ip)
+                return self.reply(400 if err else 200, {'error': err})
+            if self.path == '/api/group/accept':
+                group = groups.accepted(body, ip)
+                return self.reply(200, {'group': group}) if group else self.reply(403, {'error': 'no such invitation'})
+            key = self.headers.get('X-AMC-Group-Key', '')
+            pushed = body.get('group') if isinstance(body.get('group'), dict) else None
+            group = groups.authorized(key, ip, (pushed or {}).get('name') or body.get('name'))
+            if not group:
+                return self.reply(403, {'error': 'not a member'})
+            if self.path == '/api/group/sync':
+                if pushed:
+                    groups.take(pushed, ip)
+                return self.reply(200, {'group': groups.get(group['name'])})
+            if self.path == '/api/group/message':
+                return self.reply(200, {'error': api._peer_deliver(body, 'Tailscale', group=True),
+                                        'device': socket.gethostname()})
+            return self.reply(404, {'error': 'not found'})
+
         def do_POST(self):
+            if self.path.startswith('/api/group/'):
+                return self.group_call()
             if not self.allowed():
                 return
             if self.path == '/api/upload':

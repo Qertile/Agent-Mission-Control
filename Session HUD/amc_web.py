@@ -39,6 +39,7 @@ import webview
 from webview.dom import DOMEventHandler
 
 import agy_call
+import amc_groups
 import amc_core as core
 import bt_link
 import discuss
@@ -595,6 +596,8 @@ class Api:
         threading.Thread(target=self._inbox_loop, daemon=True).start()
         remote.start(self, self._config.get('remote'), os.path.join(HERE, 'web'))
         self._remote_on = bool((self._config.get('remote') or {}).get('token'))
+        if self.groups.all() and '--shell' not in sys.argv:
+            self.groups.start()
         running = {s['sid'] for s in active_sessions()}
         for e in core.agents():
             # A session already running elsewhere (another terminal) is left there.
@@ -924,6 +927,7 @@ class Api:
                'peers': [{'name': p.get('name') or names.get(p['address']) or p['address'], 'address': p['address'],
                           'active': p['address'] == peer.get('address')} for p in self._peers()],
                'bluetooth': {k: bt.get(k) for k in ('peer', 'channel', 'peerChannel')},
+               'groups': self.groups.view(),
                'btPeers': [{'name': p.get('name') or bt_names.get(p['peer']) or p['peer'], 'address': p['peer'],
                             'channel': p['peerChannel'], 'active': p['peer'] == bt.get('peer')}
                            for p in self._bt_peers()]}
@@ -1105,6 +1109,69 @@ class Api:
         elif old.get('peer') and not new.get('peer'):
             out['note'] = 'no Bluetooth backup now: restart AMC (⚙ → Restart) to stop listening'
         return out
+
+    # ⚙ → Remote Access → Groups (amc_groups.py): computers whose AMCs may message each other.
+
+    @property
+    def groups(self):
+        if getattr(self, '_groups', None) is None:
+            self._groups = amc_groups.Groups(self)
+        return self._groups
+
+    def _set_config(self, key, value):
+        """Keeps `value` as `key` in hud-config.json (an empty one removes the key)."""
+        path = os.path.join(HERE, 'hud-config.json')
+        config = load_json(path) or {}
+        if value:
+            config[key] = value
+        else:
+            config.pop(key, None)
+        with open(path + '.tmp', 'w', encoding='utf-8') as f:
+            json.dump(config, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+        os.replace(path + '.tmp', path)
+        if value:
+            self._config[key] = value
+        else:
+            self._config.pop(key, None)
+
+    def _group_result(self, err):
+        out = self.remote_access()
+        if err:
+            out['error'] = err
+        return out
+
+    def create_group(self, name):
+        first = not self.groups.all()
+        err = self.groups.create(name)
+        if not err and first:
+            self.groups.start()
+        return self._group_result(err)
+
+    def group_candidates(self, name):
+        return self.groups.candidates(name)
+
+    def invite_to_group(self, name, address):
+        err = self.groups.invite(name, address)
+        out = self._group_result(err)
+        if not err:
+            out['note'] = 'asked: it joins once Allow is clicked in its AMC'
+        return out
+
+    def remove_from_group(self, name, address):
+        return self._group_result(self.groups.remove(name, address))
+
+    def leave_group(self, name):
+        return self._group_result(self.groups.remove(name, self.groups.me()['address']))
+
+    def join_requests(self):
+        return self.groups.pending()
+
+    def answer_join(self, code, allow):
+        err = self.groups.answer(code, bool(allow))
+        if not err and allow and len(self.groups.all()) == 1:
+            self.groups.start()
+        return {'error': err}
 
     def set_bluetooth(self, peer, channel, peer_channel):
         """Links a computer over Bluetooth (paired first): its address and the channels (this one
@@ -2553,6 +2620,10 @@ class Api:
         Access → Other computer is set, else (or when that one cannot be reached) over
         Bluetooth (bt_link)."""
         msg = {'to': to, 'text': text, 'from': sender or 'a session', 'device': socket.gethostname()}
+        device, _, tab = to.partition('/')
+        member = self.groups.address_of(device) if tab else None
+        if member:
+            return self._net_send({**msg, 'to': tab}, *member)[0]
         bt = self._config.get('bluetooth') or {}
         failed = None
         if (self._config.get('peer') or {}).get('address'):
@@ -2565,10 +2636,11 @@ class Api:
         err = bt_link.ask(bt['peer'], msg, bt_link.peer_channel(bt))
         return f'{failed}; {err}' if failed and err else err
 
-    def _net_send(self, msg):
+    def _net_send(self, msg, address=None, key=None):
         """The message over Tailscale to the other AMC's phone page server (remote.py,
-        /api/peer-message): (what went wrong or None, whether the other AMC was reached)."""
-        conf = self._config['peer']
+        /api/peer-message, or with a group's key /api/group/message): (what went wrong or None,
+        whether the other AMC was reached)."""
+        conf = {'address': address} if address else self._config['peer']
         tab = f"{msg['from']} → {msg['to']}"
         err, device, reached = None, None, False
         bt_link._move('out', 1)
@@ -2576,10 +2648,16 @@ class Api:
             conn = http.client.HTTPConnection(conf['address'], int(conf.get('port') or remote.PORT), timeout=10)
             conn.connect()                      # 10 s for an AMC that is off or out of Tailscale
             conn.sock.settimeout(bt_link.WAIT)  # then as long as Bluetooth waits for the tab
-            conn.request('POST', '/api/peer-message', json.dumps(msg).encode('utf-8'),
-                         {'Content-Type': 'application/json', 'X-AMC-Token': conf.get('token', '')})
+            if key:
+                conn.request('POST', '/api/group/message', json.dumps(msg).encode('utf-8'),
+                             {'Content-Type': 'application/json', 'X-AMC-Group-Key': key})
+            else:
+                conn.request('POST', '/api/peer-message', json.dumps(msg).encode('utf-8'),
+                             {'Content-Type': 'application/json', 'X-AMC-Token': conf.get('token', '')})
             r = conn.getresponse()
-            if r.status == 403:
+            if r.status == 403 and key:
+                err = "Tailscale: that computer's AMC does not have this one in the group (any more)"
+            elif r.status == 403:
                 err = "Tailscale: the other computer's AMC refused the token: paste its token again in ⚙ → Remote Access → Other computer"
             elif r.status == 404:
                 err = "Tailscale: the other computer's AMC is older than this way of messaging: update it"
@@ -2599,14 +2677,14 @@ class Api:
     def _bt_deliver(self, msg):
         return self._peer_deliver(msg, 'Bluetooth')
 
-    def _peer_deliver(self, msg, via):
+    def _peer_deliver(self, msg, via, group=False):
         """A message from the other computer's AMC (over Bluetooth or Tailscale), typed into the
         tab it names, headed with who sent it and the command to answer it with."""
         to, text = str(msg.get('to', '')), str(msg.get('text', '')).strip()
         if not text:
             return 'empty message'
         sender, device = str(msg.get('from') or 'a session'), str(msg.get('device') or 'the other computer')
-        reply = f'python "{os.path.join(HERE, "peer_send.py")}" "{sender}" "<answer>"'
+        reply = f'python "{os.path.join(HERE, "peer_send.py")}" "{device + "/" if group else ""}{sender}" "<answer>"'
         if via == 'Bluetooth':                  # bt_link counts and notes its own
             return self.send(to, f'[message from {sender} on {device} via peer_send ({via}); answer with: {reply}] {text}')
         bt_link._move('in', 1)

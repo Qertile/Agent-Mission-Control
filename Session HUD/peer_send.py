@@ -1,6 +1,10 @@
 """Sends a message to a tab of the AMC on the other computer, over Tailscale or Bluetooth.
 
     python "Session HUD/peer_send.py" "<tab name>" "<message>"
+    python "Session HUD/peer_send.py" "<computer>/<tab name>" "<message>"
+
+The second form goes to a computer in one of this computer's groups (⚙ → Remote Access →
+Groups, amc_groups.py), by its name there; the first to the other computer in use.
 
 The message goes to this computer's AMC (Session HUD/inbox/, as amc_send.py), which sends it
 over Tailscale to the computer in use in ⚙ → Remote Access ("peer" in

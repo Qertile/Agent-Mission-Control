@@ -493,6 +493,17 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   belongs to: after *New token* on one computer, paste the new one on the other. The message is
   headed `via peer_send (Tailscale)` or `(Bluetooth)`, and the link above Tasks shows both. It shows with
   Tailscale alone too, grey while this computer's remote access is off (no messages can come in).
+- **Groups of computers:** in `⚙` → *Remote Access* → *Groups*, *Create group* (this computer is
+  its first member), then *Add computer* lists the AMCs on the Tailscale network not in it yet;
+  *Invite* one, and its AMC asks at the top of its window whether to *Allow* or *Deny*. Once it
+  allows, every member has it, with no token copied. Then a session on any member can message a
+  tab on another: `python3 "Session HUD/peer_send.py" "<computer>/<tab name>" "<message>"`, and
+  the message tells how to answer the same way. Only members can: a message must carry the
+  group's key and come from a member's Tailscale address. *Remove* takes a member out (its
+  messages are refused from then on), *Leave* takes this computer out. Every change goes to all
+  members, and each AMC asks the others for the group at start and every 10 minutes, so one that
+  was off catches up. Kept as `"groups"` in `hud-config.json` (never committed). Tailscale only;
+  each computer needs this version of AMC.
 - **Session list:** double-click a session to show its tab (a session with no terminal,
   such as a scheduled `claude -p` job, says it is a background job). Right-click for Copy,
   Copy all rows, Open on start, Terminate, Fork and Model; right-clicking a tab in the tab bar
@@ -1105,6 +1116,13 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   `"peers"`，正在用的那台是 `"peer"`（不會 commit）。拿到 token 就能完全控制那台
   AMC：某一台按了 *New token*，要把新的貼到另一台。訊息開頭會寫 `via peer_send (Tailscale)` 或 `(Bluetooth)`，
   Tasks 上方的連線圖兩種都會顯示。只設 Tailscale 也會顯示；這台的 remote access 關著時是灰色（對方的訊息進不來）。
+- **電腦群組**：在 `⚙` → *Remote Access* → *Groups* 按 *Create group*（這台會是第一個成員），再按 *Add computer*，
+  會列出同一個 Tailscale 網路上有開 AMC、還不在群組裡的電腦；按 *Invite*，對方的 AMC 視窗上方會問要 *Allow* 還是
+  *Deny*。對方按 Allow 後，每個成員都會有它，不用複製 token。之後任何成員的 session 都可以傳訊息到另一台的分頁：
+  `python3 "Session HUD/peer_send.py" "<電腦名稱>/<分頁名稱>" "<訊息>"`，訊息裡也會寫用同樣格式回覆。只有成員能傳：
+  訊息要帶群組的密鑰，而且要從成員的 Tailscale 位址送出。*Remove* 移除一個成員（之後它的訊息都會被拒絕），*Leave*
+  讓這台退出。每次變更都會送到所有成員，每台 AMC 在啟動時和每 10 分鐘也會向其他成員要最新的名單，所以當時關機的
+  電腦也會跟上。存在 `hud-config.json` 的 `"groups"`（不會 commit）。只走 Tailscale；每台都要是這一版的 AMC。
 - **Session 清單**：雙擊 session 會切到它的分頁（沒有終端機的 session，例如排程跑的
   `claude -p`，會顯示它是背景工作）。右鍵有 Copy、Copy all rows、
   Open on start、Terminate、Fork、Model；在分頁列的分頁上按右鍵，也會跳出同一個選單。上下拖曳 session 可以調整順序，順序存進 `agents.json`，
