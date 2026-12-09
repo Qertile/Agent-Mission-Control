@@ -17,7 +17,8 @@ side in the same folders (see [Linux](#linux)), so there is no separate Linux br
 
 | Tag | What it is |
 |---|---|
-| `v5.4.1` (current) | `v5.4.0` plus, on Windows, no agy window flashing up: AMC's agy calls run on a desktop that is never shown (issue #6). See `CHANGELOG.md`. |
+| `v5.5.0` (current) | `v5.4.1` plus ⚙ → Remote Access keeping each linked computer (Tailscale and Bluetooth), named, with *Use* and *Forget*, so a computer's address and token are entered once; `bt_send.py` is now `peer_send.py` (the old name still works). See `CHANGELOG.md`. |
+| `v5.4.1` | `v5.4.0` plus, on Windows, no agy window flashing up: AMC's agy calls run on a desktop that is never shown (issue #6). See `CHANGELOG.md`. |
 | `v5.4.0` | `v5.3.0` plus a download button on the remote desktop (a file, or a folder as a zip, picked from that computer's folders, sorted by name or time), *Clear* for the Bluetooth backup, and on Windows `agy models` in a hidden console (issue #6). See `CHANGELOG.md`. |
 | `v5.3.0` | `v5.2.1` plus `uninstall.bat` on Windows, Claude Code installed into the user's folder even where another app set HOME elsewhere, the link above Tasks with Tailscale alone, and the tab-switch gesture no longer pasting in a terminal. See `CHANGELOG.md`. |
 | `v5.2.1` | `v5.2.0` plus the link above Tasks naming the way the latest message went, Tailscale or Bluetooth. See `CHANGELOG.md`. |
@@ -741,7 +742,8 @@ Windows 和 Linux 版放在同一個分支 `master`：兩個平台的檔案並�
 
 | Tag | 內容 |
 |---|---|
-| `v5.4.1`（目前） | `v5.4.0` 再加上：Windows 上不再跳出 agy 視窗，AMC 呼叫 agy 改在一個不會顯示的桌面上執行（issue #6）。詳見 `CHANGELOG.md`。 |
+| `v5.5.0`（目前） | `v5.4.1` 再加上：⚙ → Remote Access 會記住連過的電腦（Tailscale 和藍牙），列出名稱，按 *Use* 切換、*Forget* 刪除，位址和 token 只要輸入一次；`bt_send.py` 改名為 `peer_send.py`（舊名仍可用）。詳見 `CHANGELOG.md`。 |
+| `v5.4.1` | `v5.4.0` 再加上：Windows 上不再跳出 agy 視窗，AMC 呼叫 agy 改在一個不會顯示的桌面上執行（issue #6）。詳見 `CHANGELOG.md`。 |
 | `v5.4.0` | `v5.3.0` 再加上：遠端桌面的下載按鈕（從那台的資料夾挑檔案，或把資料夾打包成 zip，可照名稱或時間排序）、藍牙備援的 *Clear*，以及 Windows 上 `agy models` 改在隱藏的 console 執行（issue #6）。詳見 `CHANGELOG.md`。 |
 | `v5.3.0` | `v5.2.1` 再加上：Windows 的 `uninstall.bat`；即使其他軟體把 HOME 改到別處，Claude Code 也會裝在使用者資料夾；只設 Tailscale 時也顯示 Tasks 上方的連線圖；切換分頁的手勢不再把剪貼簿貼進終端機。詳見 `CHANGELOG.md`。 |
 | `v5.2.1` | `v5.2.0` 再加上：Tasks 上方的連線圖會標出最近一則訊息走的是 Tailscale 還是藍牙。詳見 `CHANGELOG.md`。 |

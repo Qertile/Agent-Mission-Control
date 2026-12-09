@@ -2,6 +2,10 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-09 – v5.5.0: linked computers kept; bt_send.py is now peer_send.py
+
+Brings the untagged change below, since v5.4.1.
+
 ## 2026-12-09 – untagged: linked computers kept; bt_send.py is now peer_send.py
 
 ### Added
