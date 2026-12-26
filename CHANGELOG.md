@@ -2,6 +2,230 @@
 
 All notable changes to this project are listed here, newest first.
 
+## Versions
+
+| Tag | What it is |
+|---|---|
+| `v5.8.2` (current) | `v5.8.1` plus the README reordered (what it is and how to install first; this version table moved here), a Security section, and `tests/` with tests to rerun. No change to AMC itself. See below. |
+| `v5.8.1` | `v5.8.0` plus a fix: ⚙ → *Update* no longer stops at "Aborting" when a file here is in the new version's way; it is moved to `.update-backup/` (issue #7). See `CHANGELOG.md`. |
+| `v5.8.0` | `v5.7.0` plus ⚙ → Show for each part of the page: Tasks, Connection, Session Monitor and Sessions, the menu staying open while you switch them. See `CHANGELOG.md`. |
+| `v5.7.0` | `v5.6.0` plus ⚙ → Remote Access as an overview with a page for each part, menus that scroll, and the link above Tasks folded into one line, a double-click on a computer opening its remote desktop. See `CHANGELOG.md`. |
+| `v5.6.0` | `v5.5.0` plus groups of computers (⚙ → Remote Access → Groups: invite, Allow / Deny, `peer_send.py "<computer>/<tab>"`), a link row above Tasks for each computer, and on Windows 11 no agy window (issue #6, through `conhost.exe`). See `CHANGELOG.md`. |
+| `v5.5.0` | `v5.4.1` plus ⚙ → Remote Access keeping each linked computer (Tailscale and Bluetooth), named, with *Use* and *Forget*, so a computer's address and token are entered once; `bt_send.py` is now `peer_send.py` (the old name still works). See `CHANGELOG.md`. |
+| `v5.4.1` | `v5.4.0` plus, on Windows, no agy window flashing up: AMC's agy calls run on a desktop that is never shown (issue #6). See `CHANGELOG.md`. |
+| `v5.4.0` | `v5.3.0` plus a download button on the remote desktop (a file, or a folder as a zip, picked from that computer's folders, sorted by name or time), *Clear* for the Bluetooth backup, and on Windows `agy models` in a hidden console (issue #6). See `CHANGELOG.md`. |
+| `v5.3.0` | `v5.2.1` plus `uninstall.bat` on Windows, Claude Code installed into the user's folder even where another app set HOME elsewhere, the link above Tasks with Tailscale alone, and the tab-switch gesture no longer pasting in a terminal. See `CHANGELOG.md`. |
+| `v5.2.1` | `v5.2.0` plus the link above Tasks naming the way the latest message went, Tailscale or Bluetooth. See `CHANGELOG.md`. |
+| `v5.2.0` | `v5.1.0` plus the Bluetooth backup set in `⚙` → *Remote Access* (the other computer's address and the channels), apart from the Tailscale part. See `CHANGELOG.md`. |
+| `v5.1.0` | `v5.0.0` plus `bt_send.py` over Tailscale first, Bluetooth as the fallback (the other computer's address and token in `⚙` → *Remote Access*), and right button + wheel to switch tabs, as in Vivaldi. See `CHANGELOG.md`. |
+| `v5.0.0` | `v4.22.1` plus messages between two computers' AMCs over Bluetooth: `Session HUD/bt_send.py "<tab there>" "<message>"`, the answer coming back the same way, and the link drawn above Tasks. See `CHANGELOG.md`. |
+| `v4.22.1` | `v4.22.0` plus, on Windows, no `conhost.exe` left behind by each Antigravity usage read, and each agy call written to `amc-web.log`. See `CHANGELOG.md`. |
+| `v4.22.0` | `v4.21.0` plus *Shuffle* for the background slide show: a random order, every picture once a round. See `CHANGELOG.md`. |
+| `v4.21.0` | `v4.20.0` plus a slide show of a folder as the background (every 1 to 60 minutes), *Hibernate* in the Session Monitor's right-click menu (several sessions at once; *Terminate* asks first for a busy one), and hibernating tabs hidden. See `CHANGELOG.md`. |
+| `v4.20.0` | `v4.19.2` plus a background image of your own: ⚙ → *Theme ▸* → *Background image…*, with its fill, size and opacity. See `CHANGELOG.md`. |
+| `v4.19.2` | `v4.19.1` plus Relax mode fixes: a change of weather no longer leaves the map under a green veil on Windows, and a session's person no longer stands on the city wall. See `CHANGELOG.md`. |
+| `v4.19.1` | `v4.19.0` plus Relax mode fixes: on Windows the map is drawn again when WebView2 empties it, a lost canvas is remade; the walks are off on every system (WebKitGTK crashed with them), and on Linux it uses much less CPU; zoomed out shows every session; the page reloads after its web process ends. See `CHANGELOG.md`. |
+| `v4.19.0` | `v4.18.5` plus your own colours: ⚙ → *Theme ▸* → *Edit colours…* makes a *Custom* theme from any theme, colour by colour. See `CHANGELOG.md`. |
+| `v4.18.5` | `v4.18.4` plus a fix for Relax mode's camp drawn without its map on Windows: its off-screen canvases are kept in memory instead of on the graphics card. See `CHANGELOG.md`. |
+| `v4.18.4` | `v4.18.3` plus a fix: on a Chinese Windows, developer mode's ⚙ → *Update* no longer stays at *reading GitHub…*. See `CHANGELOG.md`. |
+| `v4.18.3` | `v4.18.2` plus: ⚙ → *Send feedback…* lists Relax mode's canvases (size and the colour at their middle), to find why a camp is drawn without its map on Windows. See `CHANGELOG.md`. |
+| `v4.18.2` | `v4.18.1` plus: an error Relax mode's drawing (or the first refresh or task read) throws is listed in ⚙ → *Send feedback…* with its file and line. See `CHANGELOG.md`. |
+| `v4.18.1` | `v4.18.0` plus fixes: Relax mode draws a village's and a town's camp again, and the page keeps updating (Session Monitor, tasks) when Relax mode's drawing fails. See `CHANGELOG.md`. |
+| `v4.18.0` | `v4.17.1` plus, in Relax mode, the idle sessions' people walking the camp's streets, hidden behind what stands in front of them, and a hibernating session shown asleep (lights off, its status in pale purple). See `CHANGELOG.md`. |
+| `v4.17.1` | `v4.17.0` plus: the task due-date calendar starts its weeks on Sunday. See `CHANGELOG.md`. |
+| `v4.17.0` | `v4.16.1` plus `Session HUD/amc_send.py`: a session can send a message to a hibernating tab, which SendMessage cannot see; AMC wakes it and types the message in. See `CHANGELOG.md`. |
+| `v4.16.1` | `v4.16.0` plus: a session with a command still running in the background does not hibernate, and the right-click menu's *Keep awake* keeps a session (one running a `/loop` or a reminder) from hibernating at all. See `CHANGELOG.md`. |
+| `v4.16.0` | `v4.15.1` plus hibernating tabs: a session idle for 30 minutes has its process ended to free its memory (about 150 MB) and wakes with a click on its tab, in the same conversation; on Windows, no `conhost.exe` left behind by the Antigravity usage read or a closed tab. See `CHANGELOG.md`. |
+| `v4.15.1` | `v4.15.0` plus a Relax-mode wall round only the 5 sessions nearest the plaza, the camp zoomed in to fill the window with little sky, and a bay about 10% larger. See `CHANGELOG.md`. |
+| `v4.15.0` | `v4.14.2` plus a bay in Relax mode's bottom-left corner with a wharf that grows with the camp (wooden, then stone with a warehouse, then concrete with an ocean liner and a container ship). See `CHANGELOG.md`. |
+| `v4.14.2` | `v4.14.1` plus a lower camera and a stronger perspective in Relax mode, with less sky in view. See `CHANGELOG.md`. |
+| `v4.14.1` | `v4.14.0` plus a ✥ *Rearrange* button in Relax mode: buildings move only while it is on, and ↺ *Reset all* puts them all back. See `CHANGELOG.md`. |
+| `v4.14.0` | `v4.13.0` plus moving the sessions' buildings in Relax mode by dragging them (right-click → *Reset place* puts one back), a landing with a pier and a moored ship, boats on the river, the city era named Medieval City, and fixes for the wall over the river and a camp at start without its buildings. See `CHANGELOG.md`. |
+| `v4.13.0` | `v4.12.0` plus a town's palisade of stakes with gates, and in a metropolis the old city wall's gates kept whole among broken stretches and towers. See `CHANGELOG.md`. |
+| `v4.12.0` | `v4.11.3` plus a city in Relax mode with a stone wall, gates and towers winding round its buildings, cobbled streets, the sessions' buildings round the fountain, and medieval street lanterns. See `CHANGELOG.md`. |
+| `v4.11.3` | `v4.11.2` plus Relax mode showing its last picture at once when switched to again. See `CHANGELOG.md`. |
+| `v4.11.2` | `v4.11.1` plus Relax mode's fireworks no longer going off at every start. See `CHANGELOG.md`. |
+| `v4.11.1` | `v4.11.0` plus no usage shown for a limit at 0%, or for a tool whose limits are all at 0%. See `CHANGELOG.md`. |
+| `v4.11.0` | `v4.10.1` plus the terminals' font size (⚙ or Ctrl+Shift+= / -) and bars that set the heights of the usage and of the Session Monitor under the tasks. See `CHANGELOG.md`. |
+| `v4.10.1` | `v4.10.0` under the MIT license (`LICENSE`). See `CHANGELOG.md`. |
+| `v4.10.0` | `v4.9.0` plus *Send feedback…* filling in the GitHub issue: questions to answer, this run's errors, and the version, system and settings, without private data. See `CHANGELOG.md`. |
+| `v4.9.0` | `v4.8.0` plus the brief Session Monitor moving under the task list when both ⓘ are on, its bars lined up and a line per session. See `CHANGELOG.md`. |
+| `v4.8.0` | `v4.7.1` plus ⓘ buttons that show the usage as short bars only and the session list as name, activity and status only, and a shorter activity line. See `CHANGELOG.md`. |
+| `v4.7.1` | `v4.7.0` plus session names using the whole Session column, with the activity line in a thin strip under them. See `CHANGELOG.md`. |
+| `v4.7.0` | `v4.6.0` plus a tidier ⚙ menu: *Session Monitor* in a Show group of its own (greyed in Relax), switches marked ☑/☐ and choices ✓. See `CHANGELOG.md`. |
+| `v4.6.0` | `v4.5.0` plus Relax mode's names on small wooden signs in the task board's wood. See `CHANGELOG.md`. |
+| `v4.5.0` | The same as `v4.4.2`, released as `v4.5.0`: picking several sessions in the session list, the Session Monitor column that can be hidden, developer mode, and no conhost leak on Windows. See `CHANGELOG.md`. |
+| `v4.4.2` | `v4.4.1` plus picking several sessions in the session list (Ctrl+click, Shift+click) to copy or terminate them at once. See `CHANGELOG.md`. |
+| `v4.4.1` | `v4.4.0` plus ⚙ → *Session Monitor* to hide that column, and on Windows the Antigravity usage read no longer leaving a `conhost.exe` behind every 10 minutes. See `CHANGELOG.md`. |
+| `v4.4.0` | `v4.3.0` plus ⚙ → *Developer mode* (after a warning): *Update* to any commit of GitHub's `master`, also ones not released as a version. See `CHANGELOG.md`. |
+| `v4.3.0` | `v4.2.1` plus seasons in Relax mode (blossom, autumn colours, snowy trees, by the calendar) and fireworks when the camp reaches a new era. See `CHANGELOG.md`. |
+| `v4.2.1` | `v4.2` plus a Relax mode fix: with many sessions no two buildings stand on each other, so each can be double-clicked. See `CHANGELOG.md`. |
+| `v4.2` | `v4.1.2` plus weather in Relax mode: clear, cloudy, rain, fog and, in winter, snow lying on the ground, 10 to 20 minutes each with a 3-minute fade between them. See `CHANGELOG.md`. |
+| `v4.1.2` | `v4.1.1` plus Relax mode fixes: a city's windows light at night, and a paddock's front fence stands in front of its animals. See `CHANGELOG.md`. |
+| `v4.1.1` | `v4.1` plus animals in Relax mode: wild ones in a tribe, cows and horses in fenced paddocks from a village on (a city's outside its wall), dogs in a city and a metropolis; shadows for people and animals. See `CHANGELOG.md`. |
+| `v4.1` | `v4.0.2` plus a Relax mode camp seen in perspective: the far side narrower, haze with distance, shadows cast from each picture's outline, and the view framing the buildings; sessions' buildings as trades (smithy, church, tavern…) with a yard of smaller buildings; hills and woods beyond the map's sides. See `CHANGELOG.md`. |
+| `v4.0.2` | `v4.0.1` plus a new Relax mode landscape: two continuous mountain ranges with snow on the tops, a sky with clouds, wooded foothills, and ponds, woods and wild flowers on the grass. See `CHANGELOG.md`. |
+| `v4.0.1` | `v4.0` plus Relax mode fixes: buildings face the road beside them, street lights only from a city on (lanterns, then modern lamps in a metropolis), and the bar beside the camp resizes it again. See `CHANGELOG.md`. |
+| `v4.0` | `v3.5.18` plus a new Relax mode camp: terrain with a river and mountains, a fixed map with wheel zoom, six eras up to a megacity, buildings under construction while a session is busy, and a camp that shows after dark. See `CHANGELOG.md`. |
+| `v3.5.18` | `v3.5.17` plus a popup once after *Update*'s restart, listing what the update brought. See `CHANGELOG.md`. |
+| `v3.5.17` | `v3.5.16` plus the Relax mode camp growing from a tribe to a city, due dates and history on its board, day and night; Cross-check follow-ups showing what was asked; paths and web links in terminals opening on a click; and *Update* going only to tagged versions. See `CHANGELOG.md`. |
+| `v3.5.16` | `v3.5.15` plus getting files back (a full path in a phone *Chat* message or a remote desktop terminal is a download link, and *⬇* on the phone), and *📎* on the remote desktop. See `CHANGELOG.md`. |
+| `v3.5.15` | `v3.5.14` plus files dropped on the remote desktop's terminals uploaded to the computer running AMC (with progress), and uploads up to 500 MB (phone and remote desktop). See `CHANGELOG.md`. |
+| `v3.5.14` | `v3.5.13` plus the remote desktop's terminals taking the size of the window used last (a click or a key there). See `CHANGELOG.md`. |
+| `v3.5.13` | `v3.5.12` plus ⚙ → *Accounts ▸* as a second-layer list. See `CHANGELOG.md`. |
+| `v3.5.12` | `v3.5.11` plus *Tasks* and *+* (a new session) on the phone page, and ⚙ → *Restart*. See `CHANGELOG.md`. |
+| `v3.5.11` | `v3.5.10` plus *▦ Show as QR code* under each link in ⚙ → *Remote Access AMC ▸*, and ⚙ → *Send feedback…* opening a new GitHub issue instead of an email. See `CHANGELOG.md`. |
+| `v3.5.10` | `v3.5.9` plus no Claude section (numbers and pies) in the usage panel or on the phone when Claude Code is not installed. See `CHANGELOG.md`. |
+| `v3.5.9` | `v3.5.8` plus a taskbar pin on Windows showing Agent Mission Control's icon and starting it through its launcher (not python). See `CHANGELOG.md`. |
+| `v3.5.8` | `v3.5.7` plus the phone's *Chat* button greyed on Antigravity sessions, saying why. See `CHANGELOG.md`. |
+| `v3.5.7` | `v3.5.6` plus *New token…* in ⚙ → *Remote Access AMC ▸* (the old links stop working at once) and a warning to keep the links private. See `CHANGELOG.md`. |
+| `v3.5.6` | `v3.5.5` plus deleting Cross-check discussions from `+` → *History*. See `CHANGELOG.md`. |
+| `v3.5.5` | `v3.5.4` plus replacing a session of the same name (after asking) and deleting closed sessions from `+` → *History*. See `CHANGELOG.md`. |
+| `v3.5.4` | `v3.5.3` plus *Update* really restarting Agent Mission Control on Windows. See `CHANGELOG.md`. |
+| `v3.5.3` | `v3.5.2` plus *Agy · Switch…* in ⚙ → Accounts, the version at the foot of ⚙, and pasting screenshots on Linux that copy only a file link (or that GTK cannot read). See `CHANGELOG.md`. |
+| `v3.5.2` | `v3.5.1` plus ⚙ → *Remote Access AMC ▸* (a guided Tailscale setup, then the phone and remote desktop links), *Theme ▸* and *Default AI ▸* as second-layer lists, and *New Agy session…* in `+`. See `CHANGELOG.md`. |
+| `v3.5.1` | `v3.5` plus *Update* (asks, then restarts Agent Mission Control after a new version, also in a folder that is not a git clone), installing a tool from `+` working on Windows, and install and login errors shown. See `CHANGELOG.md`. |
+| `v3.5` | `v3.4` plus moving Task Reminder and Session Manager to the new Default AI (after asking), the new tab first reading the last 50 messages, and the phone's chat view reading Codex 0.16x's rollouts. See `CHANGELOG.md`. |
+| `v3.4` | `v3.3` plus installing a missing AI tool from `+`: *New … session… (install)* runs Claude Code's, Codex's or Antigravity's own installer in a tab. See `CHANGELOG.md`. |
+| `v3.3` | `v3.2` plus ⚙ → *Accounts*: each tool's logged-in account, and *Switch…* to log out and in with another (Claude Code, Codex). See `CHANGELOG.md`. |
+| `v3.2` | `v3.1` plus ⚙ → *Default AI* (the tool Task Reminder and Session Manager start with) and *Update from GitHub* installing git when there is none. See `CHANGELOG.md`. |
+| `v3.1` | `v3.0` plus forking Codex sessions (`codex fork`), Session Manager and Task Reminder on Codex or Antigravity when Claude Code is not installed, *New Claude session…* in `+`, and ⚙ → *Update from GitHub* and *Send feedback…*. See `CHANGELOG.md`. |
+| `v3.0` | `v2.7` plus an installer for a new PC: `install.bat` and `install.sh` offer to install what is missing (Claude Code, Python 3 and its modules, ImportExcel, the font), and Claude Code, Codex and Antigravity are each optional as long as one is there. See `CHANGELOG.md`. |
+| `v2.7` | `v2.6.1` plus Relax mode: the Tasks and Sessions columns as a camp, a building per session growing with its messages, people by status, Cross-check campfires, a task board and stamina bars (⚙ → *Layout* → *Relax*). See `CHANGELOG.md`. |
+| `v2.6.1` | `v2.6` plus forking a Claude session (right-click → *Fork…*, or `+` → *Fork session…*) and clicking in a Claude or Codex tab focusing it again. See `CHANGELOG.md`. |
+| `v2.6` | `v2.5` plus pinned messages (desktop, remote desktop and phone), selecting text by dragging in Claude and Codex tabs, files uploaded from the phone, questions with options in the phone's chat view (the one waiting too, with a hook), and Markdown tables drawn as tables on the phone. See `CHANGELOG.md`. |
+| `v2.5` | `v2.4.1` plus the remote desktop (the whole window in another computer's browser over Tailscale) and Cross-check's two word limits (reply 200, conclusion 500). See `CHANGELOG.md`. |
+| `v2.4.1` | `v2.4` plus each tool's usage on the phone page, the session menu on a tab's right-click, Codex ticked by default in Cross-check when installed, and no console window flashing for `agy models` on Windows. See `CHANGELOG.md`. |
+| `v2.4` | `v2.3` plus the phone page over Tailscale (sessions, chat or terminal view, keys, a message box), images pasted from the clipboard, task results with a history and Discard, sessions reordered by dragging in the session list, and the name Agent Mission Control throughout. See `CHANGELOG.md`. |
+| `v2.3` | `v2.2` plus Cross-check: Claude, Codex and Antigravity discuss or review one question in a `⚖` tab, with a summary, follow-ups with a conclusion, the total tokens in the session list, and *Send to…* a session's tab. See `CHANGELOG.md`. |
+| `v2.2` | `v2.1` plus themes (`⚙`), Antigravity (`agy`) tabs, the usage panel split per tool (Claude, Codex, Antigravity) with each weekly reset, a pulsing dot on busy tabs, the taskbar icon, and `+` `⇔` `⚙` pinned at the right of the tab bar. See `CHANGELOG.md`. |
+| `v2.1` | `v2.0` plus a model per session, Codex tabs, panes as in VS Code (split by dragging a tab onto a pane's edge, tab order by dragging), files dropped on a pane typed in as paths, and Ctrl+Tab between tabs. See `CHANGELOG.md`. |
+| `v2.0` | One Agent Mission Control window (`amc_web.py`, pywebview + xterm.js) with the task list, the session monitor and a terminal tab per session; the same code on Windows and Linux. The Agents Launcher only starts this window. |
+| `v1.0` | The earlier setup: each session in its own terminal tab (Windows Terminal; on Linux GNOME Terminal with tmux) next to a separate HUD window (`show-session-hud.ps1` / `mission_control.py`). Get it back with `git checkout v1.0`. |
+
+## 版本（繁體中文）
+
+| Tag | 內容 |
+|---|---|
+| `v5.8.2`（目前） | `v5.8.1` 再加上 README 重排（先講用途和安裝，版本表移到這裡）、安全須知，以及可以重跑的 `tests/`。AMC 本身沒有改。詳見下方。 |
+| `v5.8.1` | `v5.8.0` 再加上修正：⚙ → *Update* 遇到這台有檔案擋到新版本時，不會再只停在「Aborting」，那些檔案會搬到 `.update-backup/`（issue #7）。詳見 `CHANGELOG.md`。 |
+| `v5.8.0` | `v5.7.0` 再加上：⚙ → Show 可以分別顯示或隱藏 Tasks、Connection、Session Monitor 和 Sessions，切換時選單不會關掉。詳見 `CHANGELOG.md`。 |
+| `v5.7.0` | `v5.6.0` 再加上：⚙ → Remote Access 改成總覽加各自一頁、選單可以捲動，Tasks 上方的連線圖收成一行，雙擊某台電腦就打開它的遠端桌面。詳見 `CHANGELOG.md`。 |
+| `v5.6.0` | `v5.5.0` 再加上：電腦群組（⚙ → Remote Access → Groups：邀請、Allow / Deny、`peer_send.py "<電腦>/<分頁>"`），Tasks 上方每台電腦各一行連線圖，以及 Windows 11 不再跳出 agy 視窗（issue #6，改經由 `conhost.exe`）。詳見 `CHANGELOG.md`。 |
+| `v5.5.0` | `v5.4.1` 再加上：⚙ → Remote Access 會記住連過的電腦（Tailscale 和藍牙），列出名稱，按 *Use* 切換、*Forget* 刪除，位址和 token 只要輸入一次；`bt_send.py` 改名為 `peer_send.py`（舊名仍可用）。詳見 `CHANGELOG.md`。 |
+| `v5.4.1` | `v5.4.0` 再加上：Windows 上不再跳出 agy 視窗，AMC 呼叫 agy 改在一個不會顯示的桌面上執行（issue #6）。詳見 `CHANGELOG.md`。 |
+| `v5.4.0` | `v5.3.0` 再加上：遠端桌面的下載按鈕（從那台的資料夾挑檔案，或把資料夾打包成 zip，可照名稱或時間排序）、藍牙備援的 *Clear*，以及 Windows 上 `agy models` 改在隱藏的 console 執行（issue #6）。詳見 `CHANGELOG.md`。 |
+| `v5.3.0` | `v5.2.1` 再加上：Windows 的 `uninstall.bat`；即使其他軟體把 HOME 改到別處，Claude Code 也會裝在使用者資料夾；只設 Tailscale 時也顯示 Tasks 上方的連線圖；切換分頁的手勢不再把剪貼簿貼進終端機。詳見 `CHANGELOG.md`。 |
+| `v5.2.1` | `v5.2.0` 再加上：Tasks 上方的連線圖會標出最近一則訊息走的是 Tailscale 還是藍牙。詳見 `CHANGELOG.md`。 |
+| `v5.2.0` | `v5.1.0` 再加上：在 `⚙` → *Remote Access* 設定藍牙備援（對方的位址和頻道），跟 Tailscale 的設定分開。詳見 `CHANGELOG.md`。 |
+| `v5.1.0` | `v5.0.0` 再加上：`bt_send.py` 先走 Tailscale、連不上才走藍牙（對方的位址和 token 在 `⚙` → *Remote Access* 設定），以及按住右鍵滾滾輪切換分頁（跟 Vivaldi 一樣）。詳見 `CHANGELOG.md`。 |
+| `v5.0.0` | `v4.22.1` 再加上：兩台電腦的 AMC 透過藍牙互傳訊息：`Session HUD/bt_send.py "<對方的分頁>" "<訊息>"`，回覆也從同一條路傳回來；Tasks 上方會畫出連線狀態。詳見 `CHANGELOG.md`。 |
+| `v4.22.1` | `v4.22.0` 再加上：Windows 上每次讀 Antigravity 用量不再留下 `conhost.exe`；AMC 每次執行 agy 都會寫進 `amc-web.log`。詳見 `CHANGELOG.md`。 |
+| `v4.22.0` | `v4.21.0` 再加上背景幻燈片的 *Shuffle*：隨機播放，每輪每張各一次。詳見 `CHANGELOG.md`。 |
+| `v4.21.0` | `v4.20.0` 再加上：資料夾幻燈片當背景（每 1 到 60 分鐘換一張）、Session Monitor 右鍵選單的 *Hibernate*（可多選；對在跑的 session 按 *Terminate* 會先問一次），以及休眠的分頁會藏起來。詳見 `CHANGELOG.md`。 |
+| `v4.20.0` | `v4.19.2` 再加上自訂背景圖片：⚙ → *Theme ▸* → *Background image…*，可調鋪法、大小和透明度。詳見 `CHANGELOG.md`。 |
+| `v4.19.2` | `v4.19.1` 再加上 Relax mode 的修正：Windows 上換天氣時地圖不會再蒙上一層綠；session 的小人不會再站在城牆上。詳見 `CHANGELOG.md`。 |
+| `v4.19.1` | `v4.19.0` 再加上 Relax mode 的修正：Windows 上 WebView2 把地圖畫面清空時會重畫、遺失的畫布會重建；所有系統都關掉沿街散步（有它時 WebKitGTK 會當掉），Linux 上 CPU 用量也少很多；縮到最小時看得到每個 session；網頁程序結束後頁面會重新載入。詳見 `CHANGELOG.md`。 |
+| `v4.19.0` | `v4.18.5` 再加上自訂配色：⚙ → *Theme ▸* → *Edit colours…* 可以從任一主題出發，一個一個顏色改，做成 *Custom* 主題。詳見 `CHANGELOG.md`。 |
+| `v4.18.5` | `v4.18.4` 再加上修正：Windows 上 Relax mode 營地地圖空白；畫面外的畫布改放在記憶體，不放顯示卡。詳見 `CHANGELOG.md`。 |
+| `v4.18.4` | `v4.18.3` 再加上修正：中文版 Windows 上，開發者模式的 ⚙ → *Update* 不會再一直停在 *reading GitHub…*。詳見 `CHANGELOG.md`。 |
+| `v4.18.3` | `v4.18.2` 再加上：⚙ → *Send feedback…* 會列出 Relax mode 各張畫布的大小和正中間的顏色，用來查 Windows 上營地地圖空白的原因。詳見 `CHANGELOG.md`。 |
+| `v4.18.2` | `v4.18.1` 再加上：Relax mode 畫圖（或第一次更新、讀工作清單）出錯時，錯誤和它的檔案、行號會列在 ⚙ → *Send feedback…* 裡。詳見 `CHANGELOG.md`。 |
+| `v4.18.1` | `v4.18.0` 再加上修正：Relax mode 在村莊、城鎮階段又畫得出營地了；Relax mode 畫圖出錯時，頁面（Session Monitor、工作清單）也會照常更新。詳見 `CHANGELOG.md`。 |
+| `v4.18.0` | `v4.17.1` 再加上：Relax mode 裡閒置 session 的小人沿著街道逛整個營地，走到建築後面會被擋住；休眠的 session 不亮燈，狀態用淡紫色。詳見 `CHANGELOG.md`。 |
+| `v4.17.1` | `v4.17.0` 再加上：工作清單的到期日月曆改成每週從週日開始。詳見 `CHANGELOG.md`。 |
+| `v4.17.0` | `v4.16.1` 再加上 `Session HUD/amc_send.py`：session 可以傳訊息給休眠中的分頁（SendMessage 看不到它），AMC 會叫醒它並把訊息打進去。詳見 `CHANGELOG.md`。 |
+| `v4.16.1` | `v4.16.0` 再加上：背景還有指令在跑的 session 不會休眠；右鍵選單的 *Keep awake* 可以讓某個 session（例如在跑 `/loop` 或提醒的）永遠不休眠。詳見 `CHANGELOG.md`。 |
+| `v4.16.0` | `v4.15.1` 再加上：分頁休眠，session 閒置 30 分鐘就結束它的程式、釋放記憶體（約 150 MB），點分頁就叫醒並接回同一段對話；Windows 上讀 Antigravity 用量或關掉分頁時，不再留下 `conhost.exe`。詳見 `CHANGELOG.md`。 |
+| `v4.15.1` | `v4.15.0` 再加上：Relax mode 的城牆只圍離廣場最近的 5 個 session，營地放大填滿視窗、天空變少，海灣大約大 10%。詳見 `CHANGELOG.md`。 |
+| `v4.15.0` | `v4.14.2` 再加上：Relax mode 左下角的海灣，和隨營地長大的碼頭（木造，之後是有倉庫的石砌碼頭，大都會是有郵輪和貨櫃船的水泥碼頭）。詳見 `CHANGELOG.md`。 |
+| `v4.14.2` | `v4.14.1` 再加上：Relax mode 的視角更低、遠近更明顯，畫面裡的天空變少。詳見 `CHANGELOG.md`。 |
+| `v4.14.1` | `v4.14.0` 再加上 Relax mode 的 ✥ *Rearrange* 按鈕：只有按下後才能移動建築，↺ *Reset all* 全部放回原位。詳見 `CHANGELOG.md`。 |
+| `v4.14.0` | `v4.13.0` 再加上：Relax mode 裡可以拖曳移動 session 的建築（右鍵 → *Reset place* 放回原位）、有棧橋和停泊帆船的碼頭、河上的船、城市時期改名為 Medieval City，並修正城牆壓在河上和啟動時營地沒有建築的問題。詳見 `CHANGELOG.md`。 |
+| `v4.13.0` | `v4.12.0` 再加上：小鎮有一圈帶門的木柵欄，大都會保留舊城牆完整的城門，以及幾段殘破的牆和塔。詳見 `CHANGELOG.md`。 |
+| `v4.12.0` | `v4.11.3` 再加上 Relax mode 城市的改造：在建築之間繞一圈有城門和塔樓的石牆、石板街道、session 建築圍著噴水池，以及中世紀風格的提燈。詳見 `CHANGELOG.md`。 |
+| `v4.11.3` | `v4.11.2` 再加上：再次切到 Relax mode 時，立刻顯示上次的畫面。詳見 `CHANGELOG.md`。 |
+| `v4.11.2` | `v4.11.1` 再加上：Relax mode 的煙火不會每次啟動都放。詳見 `CHANGELOG.md`。 |
+| `v4.11.1` | `v4.11.0` 再加上：0% 的限制不顯示用量，全部是 0% 的工具整段不顯示。詳見 `CHANGELOG.md`。 |
+| `v4.11.0` | `v4.10.1` 再加上：終端機字體大小（⚙ 或 Ctrl+Shift+=／-），以及可以調整用量和停靠的 Session Monitor 高度的分隔條。詳見 `CHANGELOG.md`。 |
+| `v4.10.1` | `v4.10.0` 加上 MIT 授權（`LICENSE`）。詳見 `CHANGELOG.md`。 |
+| `v4.10.0` | `v4.9.0` 再加上：*Send feedback…* 會先填好 GitHub issue：要回答的問題、這次執行的錯誤，以及版本、系統和設定，不含私人資料。詳見 `CHANGELOG.md`。 |
+| `v4.9.0` | `v4.8.0` 再加上：兩個 ⓘ 都開時，精簡的 Session Monitor 移到任務清單下面；長條對齊、每個 session 一行。詳見 `CHANGELOG.md`。 |
+| `v4.8.0` | `v4.7.1` 再加上：ⓘ 按鈕可以讓用量只顯示短長條、Session 清單只顯示名稱、活動曲線和狀態，活動曲線也變短。詳見 `CHANGELOG.md`。 |
+| `v4.7.1` | `v4.7.0` 再加上：Session 欄的名字使用整欄寬度，活動曲線改成名字下面的細條。詳見 `CHANGELOG.md`。 |
+| `v4.7.0` | `v4.6.0` 再加上：整理過的 ⚙ 選單，*Session Monitor* 移到自己的 Show 群組（Relax 時變灰），開關用 ☑/☐、二選一用 ✓。詳見 `CHANGELOG.md`。 |
+| `v4.6.0` | `v4.5.0` 再加上：Relax mode 的名字改放在和任務看板同色的小木牌上。詳見 `CHANGELOG.md`。 |
+| `v4.5.0` | 內容和 `v4.4.2` 相同，以 `v4.5.0` 發布：Session 清單多選、可隱藏的 Session Monitor 欄、開發者模式，以及 Windows 不再洩漏 conhost。詳見 `CHANGELOG.md`。 |
+| `v4.4.2` | `v4.4.1` 再加上：Session 清單可以多選（Ctrl+點、Shift+點），一次複製或結束多個 session。詳見 `CHANGELOG.md`。 |
+| `v4.4.1` | `v4.4.0` 再加上：⚙ → *Session Monitor* 可以隱藏那一欄；Windows 上每 10 分鐘讀一次 Antigravity 用量時，不再留下一個 `conhost.exe`。詳見 `CHANGELOG.md`。 |
+| `v4.4.0` | `v4.3.0` 再加上 ⚙ → *Developer mode*（先確認警告）：*Update* 可以選 GitHub `master` 上任何一個 commit，包括還沒發布成版本的。詳見 `CHANGELOG.md`。 |
+| `v4.3.0` | `v4.2.1` 再加上 Relax mode 的季節（依日期：春天開花、秋天變色、冬天樹上積雪），以及營地升到新時期時放煙火。詳見 `CHANGELOG.md`。 |
+| `v4.2.1` | `v4.2` 再加上 Relax mode 的修正：session 很多時建築不再疊在一起，每一棟都能雙擊。詳見 `CHANGELOG.md`。 |
+| `v4.2` | `v4.1.2` 再加上 Relax mode 的天氣：晴、多雲、雨、霧，冬天會下雪並在地上積雪，每種持續 10 到 20 分鐘，換的時候花 3 分鐘淡入。詳見 `CHANGELOG.md`。 |
+| `v4.1.2` | `v4.1.1` 再加上 Relax mode 的修正：城市的窗戶晚上會亮，牧場前排的籬笆會擋在動物前面。詳見 `CHANGELOG.md`。 |
+| `v4.1.1` | `v4.1` 再加上 Relax mode 的動物：部落有野生動物，從村莊起牛和馬養在有籬笆的牧場（城市的在城牆外），城市和大都會有狗；小人和動物也有影子。詳見 `CHANGELOG.md`。 |
+| `v4.1` | `v4.0.2` 再加上：Relax mode 的營地改成透視，遠處變窄、越遠越朦朧、每樣東西照自己的輪廓投下影子，預設視角框住有建築的範圍；session 的建築改成各種行業（鐵匠鋪、教堂、酒館等），後面配小建築組成建築群；地圖兩側外面有丘陵和樹林。詳見 `CHANGELOG.md`。 |
+| `v4.0.2` | `v4.0.1` 再加上 Relax mode 的新景色：兩排連綿的山脈且山頂有積雪、有雲的天空、長滿樹的丘陵，草地上還有池塘、樹林和野花。詳見 `CHANGELOG.md`。 |
+| `v4.0.1` | `v4.0` 再加上 Relax mode 的修正：建築的門朝向旁邊的路、路燈從城市才開始出現（提燈，到大都會換成現代路燈），營地旁的分隔條又能拖曳調整寬度。詳見 `CHANGELOG.md`。 |
+| `v4.0` | `v3.5.18` 再加上：全新的 Relax mode 營地，有河流和山的地形、可用滾輪縮放的固定地圖、六個時代直到超級都市、session 忙碌時建築顯示施工中，以及天黑後營地不再被蓋住。詳見 `CHANGELOG.md`。 |
+| `v3.5.18` | `v3.5.17` 再加上：*Update* 重開後跳出一次視窗，列出這次更新的內容。詳見 `CHANGELOG.md`。 |
+| `v3.5.17` | `v3.5.16` 再加上：Relax mode 的營地從部落長成城市、看板上的到期日和歷史紀錄、日夜變化；Cross-check 的追問會顯示問了什麼；終端機裡的路徑和網址點一下就能開；*Update* 只更新到有 tag 的版本。詳見 `CHANGELOG.md`。 |
+| `v3.5.16` | `v3.5.15` 再加上：取回檔案（手機 *Chat* 訊息和遠端桌面終端機裡的完整路徑可以點擊下載，手機另有 *⬇*），以及遠端桌面的 *📎* 上傳按鈕。詳見 `CHANGELOG.md`。 |
+| `v3.5.15` | `v3.5.14` 再加上：拖進遠端桌面終端機的檔案會上傳到跑 AMC 的電腦（顯示進度），上傳上限改為 500 MB（手機和遠端桌面）。詳見 `CHANGELOG.md`。 |
+| `v3.5.14` | `v3.5.13` 再加上：遠端桌面的終端機大小改由最後操作（點一下或按鍵）的視窗決定。詳見 `CHANGELOG.md`。 |
+| `v3.5.13` | `v3.5.12` 再加上：⚙ → *Accounts ▸* 移到第二層。詳見 `CHANGELOG.md`。 |
+| `v3.5.12` | `v3.5.11` 再加上：手機頁的 *Tasks* 和 *+*（開新 session），以及 ⚙ → *Restart*。詳見 `CHANGELOG.md`。 |
+| `v3.5.11` | `v3.5.10` 再加上：⚙ → *Remote Access AMC ▸* 每個網址下面有 *▦ Show as QR code*；⚙ → *Send feedback…* 改成開 GitHub 的新 issue，不再寄信。詳見 `CHANGELOG.md`。 |
+| `v3.5.10` | `v3.5.9` 再加上：沒安裝 Claude Code 時，用量面板和手機頁不顯示 Claude 的數字和圓餅圖。詳見 `CHANGELOG.md`。 |
+| `v3.5.9` | `v3.5.8` 再加上：Windows 釘選到工作列時顯示 Agent Mission Control 的圖示，並透過啟動程式開啟（不再是 Python）。詳見 `CHANGELOG.md`。 |
+| `v3.5.8` | `v3.5.7` 再加上：手機頁的 *Chat* 按鈕在 Antigravity session 上變灰，按下會說明原因。詳見 `CHANGELOG.md`。 |
+| `v3.5.7` | `v3.5.6` 再加上：⚙ → *Remote Access AMC ▸* 的 *New token…*（舊網址立刻失效），以及不要外流網址的警告。詳見 `CHANGELOG.md`。 |
+| `v3.5.6` | `v3.5.5` 再加上：`+` → *History* 可刪除 Cross-check 討論。詳見 `CHANGELOG.md`。 |
+| `v3.5.5` | `v3.5.4` 再加上：同名 session 可確認後取代、`+` → *History* 可刪除已關閉的 session。詳見 `CHANGELOG.md`。 |
+| `v3.5.4` | `v3.5.3` 再加上：Windows 上 *Update* 後真的會自動重開。詳見 `CHANGELOG.md`。 |
+| `v3.5.3` | `v3.5.2` 再加上：⚙ → Accounts 的 *Agy · Switch…*、⚙ 最下面顯示版本，以及 Linux 上只複製檔案連結（或 GTK 讀不到）的截圖也能貼上。詳見 `CHANGELOG.md`。 |
+| `v3.5.2` | `v3.5.1` 再加上：⚙ → *Remote Access AMC ▸*（引導設定 Tailscale，最後給手機和遠端桌面的網址）、*Theme ▸* 和 *Default AI ▸* 移到第二層、`+` 選單改成 *New Agy session…*。詳見 `CHANGELOG.md`。 |
+| `v3.5.1` | `v3.5` 再加上：*Update*（先確認，有新版就自動重開；不是 git clone 的資料夾也能用）、Windows 上從 `+` 安裝工具能正常執行、安裝和登入失敗時顯示原因。詳見 `CHANGELOG.md`。 |
+| `v3.5` | `v3.4` 再加上：換 Default AI 時可把 Task Reminder 和 Session Manager 一起換過去（會先問），新分頁先讀最近 50 則對話；手機 Chat 頁能讀 Codex 0.16x 的對話紀錄。詳見 `CHANGELOG.md`。 |
+| `v3.4` | `v3.3` 再加上從 `+` 安裝沒裝的 AI 工具：*New … session… (install)* 會在分頁裡執行 Claude Code、Codex 或 Antigravity 官方的安裝程式。詳見 `CHANGELOG.md`。 |
+| `v3.3` | `v3.2` 再加上 ⚙ → *Accounts*：顯示各工具登入的帳號，*Switch…* 登出再登入另一個帳號（Claude Code、Codex）。詳見 `CHANGELOG.md`。 |
+| `v3.2` | `v3.1` 再加上：⚙ → *Default AI*（Task Reminder 和 Session Manager 用哪個 AI 建立），以及 *Update from GitHub* 在沒有 git 時先幫你裝。詳見 `CHANGELOG.md`。 |
+| `v3.1` | `v3.0` 再加上：Codex session 也能 fork（`codex fork`）；沒裝 Claude Code 時，Session Manager 和 Task Reminder 改用 Codex 或 Antigravity；`+` 選單改成 *New Claude session…*；⚙ → *Update from GitHub* 和 *Send feedback…*。詳見 `CHANGELOG.md`。 |
+| `v3.0` | `v2.7` 再加上新電腦的安裝：`install.bat` 和 `install.sh` 會問要不要幫你裝缺的東西（Claude Code、Python 3 與模組、ImportExcel、字型）；Claude Code、Codex、Antigravity 都改成選用，至少裝一個即可。詳見 `CHANGELOG.md`。 |
+| `v2.7` | `v2.6.1` 再加上 Relax 模式：Tasks 和 Sessions 兩欄換成營地，每個 session 一棟隨訊息數長大的建築，小人依狀態動作，Cross-check 是營火，上方有任務公告板和 Stamina（⚙ → *Layout* → *Relax*）。詳見 `CHANGELOG.md`。 |
+| `v2.6.1` | `v2.6` 再加上 fork Claude session（右鍵 → *Fork…*，或 `+` → *Fork session…*）；在 Claude 或 Codex 分頁點一下又能直接打字。詳見 `CHANGELOG.md`。 |
+| `v2.6` | `v2.5` 再加上釘選訊息（桌面版、遠端桌面、手機）；在 Claude 和 Codex 分頁拖曳選取文字；從手機上傳檔案；手機 Chat 顯示有選項的提問（加 hook 後連等待中的也會顯示）；手機上的 Markdown 表格畫成表格。詳見 `CHANGELOG.md`。 |
+| `v2.5` | `v2.4.1` 再加上遠端桌面（透過 Tailscale 在另一台電腦的瀏覽器打開整個視窗），以及 Cross-check 的兩個字數上限（回覆 200、結論 500）。詳見 `CHANGELOG.md`。 |
+| `v2.4.1` | `v2.4` 再加上手機頁顯示各工具的用量；在分頁上按右鍵也有 session 選單；Cross-check 預設勾選有安裝的 Codex；Windows 上讀 `agy models` 時不再閃出主控台視窗。詳見 `CHANGELOG.md`。 |
+| `v2.4` | `v2.3` 再加上透過 Tailscale 的手機頁（session 清單、對話或終端機畫面、按鍵、輸入框）；從剪貼簿貼上圖片；任務的結果、歷史和丟棄；在 session 清單拖曳調整順序；名稱全面改成 Agent Mission Control。詳見 `CHANGELOG.md`。 |
+| `v2.3` | `v2.2` 再加上 Cross-check：Claude、Codex、Antigravity 在 `⚖` 分頁裡討論或審查同一個問題，最後整理；追問會附結論；session 清單顯示所有模型的 token 總數；結論可用 *Send to…* 送進 session 分頁。詳見 `CHANGELOG.md`。 |
+| `v2.2` | `v2.1` 再加上：主題（`⚙`）、Antigravity（`agy`）分頁、用量面板依工具分段（Claude、Codex、Antigravity）並顯示各自的週重置時間、busy 分頁的圓點會閃、工作列圖示，以及 `+` `⇔` `⚙` 固定在分頁列右邊。詳見 `CHANGELOG.md`。 |
+| `v2.1` | `v2.0` 再加上：每個 session 可選模型、Codex 分頁、像 VS Code 的窗格（把分頁拖到窗格邊緣來分割、拖曳分頁排順序）、檔案拖到窗格會打出路徑、Ctrl+Tab 切換分頁。詳見 `CHANGELOG.md`。 |
+| `v2.0` | 單一 Agent Mission Control 視窗（`amc_web.py`，pywebview 加 xterm.js），裡面有任務清單、Session Monitor，每個 session 一個終端機分頁；Windows 和 Linux 用同一份程式。Agents Launcher 只負責啟動這個視窗。 |
+| `v1.0` | 舊的做法：每個 session 開在各自的終端機分頁（Windows Terminal；Linux 上是 GNOME Terminal 加 tmux），旁邊另有一個 HUD 視窗（`show-session-hud.ps1`／`mission_control.py`）。用 `git checkout v1.0` 可以拿回來。 |
+
+## Changes
+
+## 2026-12-26 – v5.8.2: README reordered, a Security section, and tests
+
+### Changed
+- README: what AMC is, its folders, Requirements and Setup now come first (Requirements was
+  at line 121, after the version table; it is at line 16). The version table, English and
+  Chinese, moved to the top of this file; the README names the current version and points
+  here. "Your own files" sits after Setup.
+
+### Added
+- README → Security (and 安全須知): remote access is off until turned on and listens only on
+  the Tailscale address; the token is full control and what to do when it leaks; where
+  other computers' tokens are kept; groups give messages, not control; Bluetooth takes only
+  the paired address; the usage figures come from a non-public endpoint and AMC keeps the
+  last reading when it fails.
+- `tests/` (Python's own unittest, no AMC window, none of your files): linked computers
+  (Direct link, Bluetooth backup, the remote desktop link), groups (three AMCs on
+  127.0.0.2-4 over real HTTP: invite, deny, accept, a message across, a wrong code, a removed
+  member's old key refused, leaving) and ⚙ → Update with a changed and an untracked file in
+  its way. Run `python3 -m unittest discover -s tests -v`; 8 tests pass.
+
 ## 2026-12-26 – v5.8.1: Update no longer stops at "Aborting" (issue #7)
 
 ### Fixed
