@@ -2,6 +2,19 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-26 – v5.8.0: ⚙ → Show for each part of the page
+
+### Added
+- ⚙ → Show: *Tasks*, *Connection* (the link above Tasks) and *Sessions* (the panes) can be
+  hidden, as *Session Monitor* could; the columns left take the room. The Tasks column goes
+  when Tasks and Connection are both off (and the Session Monitor is not docked in it); with
+  Sessions off, the last column is a narrow strip with ⚙ alone, so everything can be shown
+  again. A switch that would leave no column does nothing. Kept as `amc-show`.
+
+### Changed
+- The menu stays open while Show's switches are clicked, its tick turned at once; in Relax
+  the greyed switches do nothing (they did switch before).
+
 ## 2026-12-26 – v5.7.0: Remote Access in pages; the link above Tasks folded, double-click for remote desktop
 
 ### Added

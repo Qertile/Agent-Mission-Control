@@ -257,6 +257,29 @@
   body.docked:not(.relax):not(.wide) > .split[data-col="2"] { display: none; }
   body.docked:not(.relax):not(.wide) > #term-col { grid-column: 3 / 6; }
   body.no-monitor #monitor-col.docked { display: none; }
+  /* ⚙ → Show: Tasks, Connection (the link above Tasks) and Sessions (the panes) hidden or not.
+     The Tasks column goes when neither tasks nor connection (nor the docked Session Monitor)
+     is in it; the columns left span its room. */
+  body.no-connection #bt-mark { display: none !important; }
+  body.no-tasks #task-head, body.no-tasks #task-list, body.no-tasks #task-note, body.no-tasks #task-chat { display: none; }
+  body:not(.relax):not(.wide).tasks-off > #tasks-col,
+  body:not(.relax):not(.wide).tasks-off > .split[data-col="1"] { display: none; }
+  body:not(.relax):not(.wide).tasks-off > #monitor-col { grid-column: 1 / 4; }
+  body:not(.relax):not(.wide).tasks-off.no-monitor > #term-col { grid-column: 1 / 6; }
+  /* Sessions hidden: the last column shrinks to a strip with ⚙ alone, the others span up to it. */
+  body:not(.relax):not(.wide).no-sessions { grid-template-columns: var(--c1, 16%) 5px 1fr 0 auto; }
+  body:not(.relax):not(.wide).no-sessions > .split[data-col="2"] { display: none; }
+  body:not(.relax):not(.wide).no-sessions > #monitor-col { grid-column: 3 / 5; }
+  body:not(.relax):not(.wide).no-sessions.tasks-off > #monitor-col { grid-column: 1 / 5; }
+  body:not(.relax):not(.wide).no-sessions.no-monitor > #tasks-col,
+  body:not(.relax):not(.wide).no-sessions.docked > #tasks-col { grid-column: 1 / 5; }
+  body:not(.relax):not(.wide).no-sessions.no-monitor > .split[data-col="1"],
+  body:not(.relax):not(.wide).no-sessions.docked > .split[data-col="1"] { display: none; }
+  body:not(.relax):not(.wide).no-sessions > #term-col { grid-column: 5; border-left: 1px solid var(--line); }
+  body:not(.relax):not(.wide).no-sessions #terms,
+  body:not(.relax):not(.wide).no-sessions #tabs > :not(#tab-tools),
+  body:not(.relax):not(.wide).no-sessions #add-tab,
+  body:not(.relax):not(.wide).no-sessions #wide-btn { display: none; }
   #monitor-col.docked { flex: 0 1 auto; max-height: 60%; border-top: 1px solid var(--line); }
   #monitor-col.docked #grid { flex: 1 1 auto; }
   /* Narrow there: a tool's name on its own line, its limits wrapping under it; a session's
@@ -409,7 +432,7 @@
 </style>
 </head>
 <body>
-<div class="col">
+<div class="col" id="tasks-col">
   <div id="bt-mark" style="display:none"></div>
   <div class="head" id="task-head">Tasks<span id="task-hist" class="click" title="history: the finished tasks, with their results"><svg
   width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -1713,8 +1736,11 @@ $('set-btn').addEventListener('click', async e => {
     // Show: on/off switches (☑/☐), apart from Layout's one-of-two (✓). Session Monitor is a
     // column of Office only, so it is greyed in Relax.
     '<hr><div class="disabled">Show</div>' +
+    showItem('tasks', 'Tasks', 'the task list') +
+    showItem('connection', 'Connection', 'the link to the other computers, above Tasks') +
     `<div data-monitor="1" class="${relax.on ? 'disabled' : ''}" title="show or hide the Session Monitor column (Office only)">` +
     `${document.body.classList.contains('no-monitor') ? '☐' : '☑'} Session Monitor</div>` +
+    showItem('sessions', 'Sessions', 'the terminal panes; ⚙ stays at the top right') +
     `<hr><div data-sub="theme">Theme: ${esc(themeName)} ▸</div>` +
     `<div class="font-row" title="the terminals' text (also Ctrl+Shift+= and Ctrl+Shift+-)">Font size ` +
     `<span data-font="-1">−</span><b id="font-size">${amc.font}</b><span data-font="1">+</span></div>` +
@@ -1963,9 +1989,26 @@ $('set-menu').addEventListener('click', e => {
   if (e.target.dataset.palette) { e.stopPropagation(); hideMenus(); openPalette(); return; }
   if (e.target.dataset.bgpanel) { e.stopPropagation(); hideMenus(); openBgPanel(); return; }
   if (e.target.dataset.monitor) {
+    if (e.target.classList.contains('disabled')) { e.stopPropagation(); return; }   // greyed in Relax
     const hide = !document.body.classList.contains('no-monitor');
+    if (hide && !showLeaves('monitor')) { e.stopPropagation(); return; }
     document.body.classList.toggle('no-monitor', hide);
     try { localStorage.setItem(MONITOR_KEY, hide ? 'hidden' : ''); } catch (err) {}
+    applyShow();
+    // The menu stays open, its tick turned, so several can be switched in a row.
+    e.stopPropagation();
+    e.target.textContent = (hide ? '☐' : '☑') + e.target.textContent.slice(1);
+    return;
+  }
+  if (e.target.dataset.show) {
+    if (e.target.classList.contains('disabled')) { e.stopPropagation(); return; }   // greyed in Relax
+    const k = e.target.dataset.show, cls = 'no-' + k, hide = !document.body.classList.contains(cls);
+    if (hide && !showLeaves(k)) { e.stopPropagation(); return; }
+    document.body.classList.toggle(cls, hide);
+    applyShow();
+    e.stopPropagation();
+    e.target.textContent = (hide ? '☐' : '☑') + e.target.textContent.slice(1);
+    return;
   }
   if (e.target.dataset.mode) relax.set(e.target.dataset.mode);
   if (e.target.dataset.feedback) api().send_feedback(amc.feedbackInfo());
@@ -2281,6 +2324,29 @@ $('grid').addEventListener('click', e => {
 // ⚙ → Session Monitor: hidden or not, kept for next time in this window.
 const MONITOR_KEY = 'amc-monitor';
 try { if (localStorage.getItem(MONITOR_KEY) === 'hidden') document.body.classList.add('no-monitor'); } catch (e) {}
+// ⚙ → Show → Tasks, Connection, Sessions: hidden or not, kept as amc-show. In Relax they are
+// greyed, as Session Monitor is.
+const SHOW_KEY = 'amc-show';
+function showItem(k, label, tip) {
+  return `<div data-show="${k}" class="${relax.on ? 'disabled' : ''}" title="show or hide ${tip} (Office only)">` +
+    `${document.body.classList.contains('no-' + k) ? '☐' : '☑'} ${label}</div>`;
+}
+// Whether hiding `k` still leaves a column on the page (Tasks or Connection, Session
+// Monitor, or Sessions); with none left it is not hidden.
+function showLeaves(k) {
+  const off = c => k === c || document.body.classList.contains('no-' + c);
+  return !(off('tasks') && off('connection')) || !off('monitor') || !off('sessions');
+}
+function applyShow() {
+  const b = document.body.classList;
+  b.toggle('tasks-off', b.contains('no-tasks') && b.contains('no-connection') && !b.contains('docked'));
+  try {
+    localStorage.setItem(SHOW_KEY, JSON.stringify(['tasks', 'connection', 'sessions'].filter(k => b.contains('no-' + k))));
+  } catch (e) {}
+  dispatchEvent(new Event('resize'));          // the panes fit their new room
+}
+try { for (const k of JSON.parse(localStorage.getItem(SHOW_KEY)) || []) document.body.classList.add('no-' + k); } catch (e) {}
+applyShow();
 // The bars between the columns drag; the widths are kept for next time.
 const WIDTHS_KEY = 'amc-column-widths';
 function setWidths(c1, c2) {
@@ -2505,6 +2571,7 @@ function dockMonitor() {
   const [w1, , w2] = getComputedStyle(document.body).gridTemplateColumns.split(' ').map(parseFloat);
   if (dock && !relax.on && w1 < 300) setWidths(300, w2);
   if (!dock && col.parentElement === tasks) document.body.insertBefore(col, document.querySelector('.split[data-col="2"]'));
+  if (typeof applyShow === 'function') applyShow();
 }
 // Up-and-down bars: each sets the height of `el` (kept as `cssVar` on it, in px) and saves it
 // under `key`; `grows`: +1 when dragging down makes it taller, -1 when dragging up does.
