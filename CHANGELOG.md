@@ -2,6 +2,17 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-26 – v5.8.1: Update no longer stops at "Aborting" (issue #7)
+
+### Fixed
+- ⚙ → Update stopped with only "Aborting" when a file of the copy was changed there, or one
+  not tracked had a name the new version brings: git refuses to overwrite them, and AMC showed
+  only git's last line. Those files are now moved to `.update-backup/<time>/` (as on the first
+  Update of a folder that is not a clone) and the update goes on, its message naming them; a
+  failure shows git's own reason. Git's messages are read in English whatever the system's
+  language, so the files can be found on a Chinese Windows too. Checked on a test clone with
+  one changed and one untracked file in the way: both backed up, the update done.
+
 ## 2026-12-26 – v5.8.0: ⚙ → Show for each part of the page
 
 ### Added

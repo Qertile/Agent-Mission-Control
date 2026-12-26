@@ -17,7 +17,8 @@ side in the same folders (see [Linux](#linux)), so there is no separate Linux br
 
 | Tag | What it is |
 |---|---|
-| `v5.8.0` (current) | `v5.7.0` plus ⚙ → Show for each part of the page: Tasks, Connection, Session Monitor and Sessions, the menu staying open while you switch them. See `CHANGELOG.md`. |
+| `v5.8.1` (current) | `v5.8.0` plus a fix: ⚙ → *Update* no longer stops at "Aborting" when a file here is in the new version's way; it is moved to `.update-backup/` (issue #7). See `CHANGELOG.md`. |
+| `v5.8.0` | `v5.7.0` plus ⚙ → Show for each part of the page: Tasks, Connection, Session Monitor and Sessions, the menu staying open while you switch them. See `CHANGELOG.md`. |
 | `v5.7.0` | `v5.6.0` plus ⚙ → Remote Access as an overview with a page for each part, menus that scroll, and the link above Tasks folded into one line, a double-click on a computer opening its remote desktop. See `CHANGELOG.md`. |
 | `v5.6.0` | `v5.5.0` plus groups of computers (⚙ → Remote Access → Groups: invite, Allow / Deny, `peer_send.py "<computer>/<tab>"`), a link row above Tasks for each computer, and on Windows 11 no agy window (issue #6, through `conhost.exe`). See `CHANGELOG.md`. |
 | `v5.5.0` | `v5.4.1` plus ⚙ → Remote Access keeping each linked computer (Tailscale and Bluetooth), named, with *Use* and *Forget*, so a computer's address and token are entered once; `bt_send.py` is now `peer_send.py` (the old name still works). See `CHANGELOG.md`. |
@@ -682,7 +683,8 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   A folder that is not a git clone (a downloaded zip, a copy) is made one at that tag: your own
   files (`agents.json`, `hud-config.json`, `tasks.md` ...) stay as they are, and a file of
   the tools that differs from GitHub's is copied to `.update-backup/<time>/` before it is
-  replaced. With no git, it installs it
+  replaced. In a clone, a file changed here (or one not tracked) that the new version would
+  overwrite is moved there the same way, and the message names it. With no git, it installs it
   first: on Windows the latest MinGit (Git for Windows' zip, no admin) into
   `%LOCALAPPDATA%\Programs\MinGit`, used by Agent Mission Control only; on Linux
   `apt-get install git` behind the system's password box.
@@ -767,7 +769,8 @@ Windows 和 Linux 版放在同一個分支 `master`：兩個平台的檔案並�
 
 | Tag | 內容 |
 |---|---|
-| `v5.8.0`（目前） | `v5.7.0` 再加上：⚙ → Show 可以分別顯示或隱藏 Tasks、Connection、Session Monitor 和 Sessions，切換時選單不會關掉。詳見 `CHANGELOG.md`。 |
+| `v5.8.1`（目前） | `v5.8.0` 再加上修正：⚙ → *Update* 遇到這台有檔案擋到新版本時，不會再只停在「Aborting」，那些檔案會搬到 `.update-backup/`（issue #7）。詳見 `CHANGELOG.md`。 |
+| `v5.8.0` | `v5.7.0` 再加上：⚙ → Show 可以分別顯示或隱藏 Tasks、Connection、Session Monitor 和 Sessions，切換時選單不會關掉。詳見 `CHANGELOG.md`。 |
 | `v5.7.0` | `v5.6.0` 再加上：⚙ → Remote Access 改成總覽加各自一頁、選單可以捲動，Tasks 上方的連線圖收成一行，雙擊某台電腦就打開它的遠端桌面。詳見 `CHANGELOG.md`。 |
 | `v5.6.0` | `v5.5.0` 再加上：電腦群組（⚙ → Remote Access → Groups：邀請、Allow / Deny、`peer_send.py "<電腦>/<分頁>"`），Tasks 上方每台電腦各一行連線圖，以及 Windows 11 不再跳出 agy 視窗（issue #6，改經由 `conhost.exe`）。詳見 `CHANGELOG.md`。 |
 | `v5.5.0` | `v5.4.1` 再加上：⚙ → Remote Access 會記住連過的電腦（Tailscale 和藍牙），列出名稱，按 *Use* 切換、*Forget* 刪除，位址和 token 只要輸入一次；`bt_send.py` 改名為 `peer_send.py`（舊名仍可用）。詳見 `CHANGELOG.md`。 |
@@ -1273,7 +1276,7 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   有新版本時，Agent Mission Control 會透過啟動程式自己重開（所有分頁跟著重開，對話會接續）；
   重開後會跳出一次視窗，列出這次更新的內容（`CHANGELOG.md` 的標題）。已是最新版或出錯時不會重開。不是 git clone 的資料夾
   （下載的 zip、複製來的）會先變成停在這個 tag 的 clone：你自己的檔案（`agents.json`、`hud-config.json`、
-  `tasks.md`…）不動，跟 GitHub 不同的程式檔會先備份到 `.update-backup/<時間>/` 再換掉。沒有 git 時會先幫你裝：Windows 下載最新的 MinGit（Git for Windows
+  `tasks.md`…）不動，跟 GitHub 不同的程式檔會先備份到 `.update-backup/<時間>/` 再換掉。已經是 clone 時，新版本會覆蓋到的、在這台改過的檔案（或沒被追蹤的同名檔案）也一樣先搬到那裡，訊息會寫出是哪些檔案。沒有 git 時會先幫你裝：Windows 下載最新的 MinGit（Git for Windows
   官方的 zip，不需系統管理員）到 `%LOCALAPPDATA%\Programs\MinGit`，只給 Agent Mission Control
   用；Linux 會跳出系統密碼視窗執行 `apt-get install git`。
 - **開發者模式**：`⚙` → *Developer mode* 要先同意警告才會開啟，只影響這台電腦（存在 `hud-config.json`）。

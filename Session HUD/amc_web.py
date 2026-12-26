@@ -1308,12 +1308,56 @@ class Api:
             if self._run_git('merge-base', '--is-ancestor', tag, 'HEAD').returncode == 0:
                 return {'text': 'Already up to date'}
             r = self._run_git('merge', '-q', '--ff-only', tag)
+            out = (r.stdout + r.stderr).strip()
+            moved, backup = [], None
+            blocking = self._blocking_files(out) if r.returncode else []
+            if blocking:
+                # Files of this copy changed here, or there but not tracked, that the new
+                # version would overwrite: git stops ("Aborting", issue #7). They go to
+                # .update-backup/<time>/, as on the first Update, and the update goes on.
+                backup = os.path.join(core.ROOT, '.update-backup', datetime.now().strftime('%Y%m%d-%H%M%S'))
+                for f in blocking:
+                    src = os.path.join(core.ROOT, f)
+                    if not os.path.isfile(src):
+                        continue
+                    os.makedirs(os.path.dirname(os.path.join(backup, f)), exist_ok=True)
+                    shutil.copy2(src, os.path.join(backup, f))
+                    if self._run_git('ls-files', '--error-unmatch', '--', f).returncode == 0:
+                        self._run_git('checkout', '--', f)
+                    else:
+                        os.remove(src)
+                    moved.append(f)
+                r = self._run_git('merge', '-q', '--ff-only', tag)
+                out = (r.stdout + r.stderr).strip()
         except subprocess.TimeoutExpired:
             return {'error': 'git took over 2 minutes'}
-        out = (r.stdout + r.stderr).strip()
+        except OSError as e:
+            return {'error': f'could not move a changed file aside: {e}'}
         if r.returncode:
-            return {'error': out.splitlines()[-1] if out else 'git merge failed'}
-        return {'text': f'Updated to {tag}', 'restart': True, 'tag': tag}
+            return {'error': self._git_reason(out) or 'git merge failed'}
+        text = f'Updated to {tag}'
+        if moved:
+            text += f"; your changed files ({', '.join(moved)}) are in {os.path.relpath(backup, core.ROOT)}"
+        return {'text': text, 'restart': True, 'tag': tag}
+
+    @staticmethod
+    def _blocking_files(out):
+        """The files git lists as in the way of a merge: changed here, or not tracked here."""
+        files, listing = [], False
+        for line in out.splitlines():
+            if line.startswith('error:') and 'would be overwritten' in line:
+                listing = True
+            elif listing and line.startswith(('\t', '    ')):
+                files.append(line.strip())
+            else:
+                listing = False
+        return files
+
+    @staticmethod
+    def _git_reason(out):
+        """Git's own error lines, not its last word alone ("Aborting" says nothing)."""
+        lines = [l.strip() for l in out.splitlines() if l.strip() and l.strip() != 'Aborting']
+        return '; '.join(lines[:4])
 
     @staticmethod
     def _changelog():
@@ -1365,8 +1409,12 @@ class Api:
         kw = {'creationflags': subprocess.CREATE_NO_WINDOW} if WINDOWS else {}
         # git writes UTF-8 (a commit subject's ⚙); Windows would read it in its own code page
         # (cp950 on a Chinese one) and fail on it.
-        return subprocess.run([self._git(), '-C', core.ROOT, *args], capture_output=True, text=True,
-                              encoding='utf-8', errors='replace', timeout=120, stdin=subprocess.DEVNULL, **kw)
+        # Its messages in English, whatever the system's language, so the files it lists as in
+        # an update's way can be read (_blocking_files); paths unquoted, as they are.
+        env = {**os.environ, 'LC_ALL': 'C', 'LANGUAGE': 'C'}
+        return subprocess.run([self._git(), '-c', 'core.quotepath=false', '-C', core.ROOT, *args], capture_output=True,
+                              text=True, encoding='utf-8', errors='replace', timeout=120, stdin=subprocess.DEVNULL,
+                              env=env, **kw)
 
     def _make_clone(self):
         """Turns this folder into a clone of REPO_URL at the newest version tag on master. Your
