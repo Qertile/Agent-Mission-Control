@@ -1472,6 +1472,16 @@ class Api:
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         return None
 
+    def open_remote_desktop(self, address):
+        """A row of the link above Tasks, double-clicked: that computer's remote desktop page in
+        the browser, with its token when this computer keeps one (⚙ → Remote Access → Direct
+        link); without, the page asks for it."""
+        address = str(address or '').strip()
+        if not re.fullmatch(r'[0-9.]+', address):
+            return 'no Tailscale address for that computer'
+        token = next((p.get('token') for p in self._peers() if p['address'] == address), '')
+        return self.open_url(f'http://{address}:8771/' + (f'#t={token}' if token else ''))
+
     def send_feedback(self, page=None):
         """⚙ → Send feedback: a new GitHub issue in the default browser, its form filled in
         with this copy's version, settings and last errors (feedback_url)."""

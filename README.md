@@ -17,7 +17,8 @@ side in the same folders (see [Linux](#linux)), so there is no separate Linux br
 
 | Tag | What it is |
 |---|---|
-| `v5.6.0` (current) | `v5.5.0` plus groups of computers (⚙ → Remote Access → Groups: invite, Allow / Deny, `peer_send.py "<computer>/<tab>"`), a link row above Tasks for each computer, and on Windows 11 no agy window (issue #6, through `conhost.exe`). See `CHANGELOG.md`. |
+| `v5.7.0` (current) | `v5.6.0` plus ⚙ → Remote Access as an overview with a page for each part, menus that scroll, and the link above Tasks folded into one line, a double-click on a computer opening its remote desktop. See `CHANGELOG.md`. |
+| `v5.6.0` | `v5.5.0` plus groups of computers (⚙ → Remote Access → Groups: invite, Allow / Deny, `peer_send.py "<computer>/<tab>"`), a link row above Tasks for each computer, and on Windows 11 no agy window (issue #6, through `conhost.exe`). See `CHANGELOG.md`. |
 | `v5.5.0` | `v5.4.1` plus ⚙ → Remote Access keeping each linked computer (Tailscale and Bluetooth), named, with *Use* and *Forget*, so a computer's address and token are entered once; `bt_send.py` is now `peer_send.py` (the old name still works). See `CHANGELOG.md`. |
 | `v5.4.1` | `v5.4.0` plus, on Windows, no agy window flashing up: AMC's agy calls run on a desktop that is never shown (issue #6). See `CHANGELOG.md`. |
 | `v5.4.0` | `v5.3.0` plus a download button on the remote desktop (a file, or a folder as a zip, picked from that computer's folders, sorted by name or time), *Clear* for the Bluetooth backup, and on Windows `agy models` in a hidden console (issue #6). See `CHANGELOG.md`. |
@@ -482,7 +483,11 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   failed, yellow before any, grey and dotted when this AMC is not listening; a breathing dashed
   arrow runs right while this computer sends and left while it receives. With groups, each
   other computer has a row of its own, its group's name after its name; the icon for the way
-  comes before the name. Hover a row for its channels and its latest messages. Only that address may connect; what it sends is typed into a session, so keep it off
+  comes before the name. Hover a row for its channels and its latest messages. The rows are folded into
+  one line by default (`▸ ⇄ 4 computers: 2 ok, 1 failed, 1 new`, the ⇄ coloured by the worst):
+  click it to show or hide them. Double-click a row for that computer's remote desktop page
+  (port 8771) in the browser, with its token when *Direct link* keeps one; else the page asks.
+  Only that address may connect; what it sends is typed into a session, so keep it off
   with strangers near.
 - **Messages to the other computer's AMC, over Tailscale:** the same `peer_send.py` goes over
   Tailscale first when its part of `⚙` → *Remote Access* is set, and over Bluetooth (the
@@ -495,6 +500,10 @@ and it edits `tasks.md`; the Agent Mission Control picks the change up within 30
   belongs to: after *New token* on one computer, paste the new one on the other. The message is
   headed `via peer_send (Tailscale)` or `(Bluetooth)`, and the link above Tasks shows both. It shows with
   Tailscale alone too, grey while this computer's remote access is off (no messages can come in).
+- **⚙ → Remote Access** opens on an overview: Tailscale's steps, then one row for each part with
+  what it holds now (*Phone and remote desktop links*, *Groups*, *Direct link*, *Bluetooth
+  backup*); each part is a page of its own, with *◂ Remote Access* back. A menu taller than the
+  window scrolls inside it.
 - **Groups of computers:** in `⚙` → *Remote Access* → *Groups*, *Create group* (this computer is
   its first member), then *Add computer* lists the AMCs on the Tailscale network not in it yet;
   *Invite* one, and its AMC asks at the top of its window whether to *Allow* or *Deny*. Once it
@@ -755,7 +764,8 @@ Windows 和 Linux 版放在同一個分支 `master`：兩個平台的檔案並�
 
 | Tag | 內容 |
 |---|---|
-| `v5.6.0`（目前） | `v5.5.0` 再加上：電腦群組（⚙ → Remote Access → Groups：邀請、Allow / Deny、`peer_send.py "<電腦>/<分頁>"`），Tasks 上方每台電腦各一行連線圖，以及 Windows 11 不再跳出 agy 視窗（issue #6，改經由 `conhost.exe`）。詳見 `CHANGELOG.md`。 |
+| `v5.7.0`（目前） | `v5.6.0` 再加上：⚙ → Remote Access 改成總覽加各自一頁、選單可以捲動，Tasks 上方的連線圖收成一行，雙擊某台電腦就打開它的遠端桌面。詳見 `CHANGELOG.md`。 |
+| `v5.6.0` | `v5.5.0` 再加上：電腦群組（⚙ → Remote Access → Groups：邀請、Allow / Deny、`peer_send.py "<電腦>/<分頁>"`），Tasks 上方每台電腦各一行連線圖，以及 Windows 11 不再跳出 agy 視窗（issue #6，改經由 `conhost.exe`）。詳見 `CHANGELOG.md`。 |
 | `v5.5.0` | `v5.4.1` 再加上：⚙ → Remote Access 會記住連過的電腦（Tailscale 和藍牙），列出名稱，按 *Use* 切換、*Forget* 刪除，位址和 token 只要輸入一次；`bt_send.py` 改名為 `peer_send.py`（舊名仍可用）。詳見 `CHANGELOG.md`。 |
 | `v5.4.1` | `v5.4.0` 再加上：Windows 上不再跳出 agy 視窗，AMC 呼叫 agy 改在一個不會顯示的桌面上執行（issue #6）。詳見 `CHANGELOG.md`。 |
 | `v5.4.0` | `v5.3.0` 再加上：遠端桌面的下載按鈕（從那台的資料夾挑檔案，或把資料夾打包成 zip，可照名稱或時間排序）、藍牙備援的 *Clear*，以及 Windows 上 `agy models` 改在隱藏的 console 執行（issue #6）。詳見 `CHANGELOG.md`。 |
@@ -1110,7 +1120,9 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   （點陣是 Tailscale、ᛒ 是藍牙；還沒有訊息時，標的是會先試的那條）：中間的線在最近一則訊息成功時是綠色、
   失敗時是紅色、還沒有訊息時是黃色，這台沒在監聽時是灰色點線；這台在送時有一條一明一暗的虛線箭頭往右流，在收時
   往左流。有群組時，每一台其他電腦各一行，名稱後面寫它所在的群組；走哪條路的圖示放在名稱前面。滑鼠停在某一行上
-  會顯示它的頻道和最近的訊息。只接受那個位址連進來；收到的文字會打進那個 session，
+  會顯示它的頻道和最近的訊息。這些行預設收成一行（`▸ ⇄ 4 computers: 2 ok, 1 failed, 1 new`，⇄ 的顏色取最差的那台），
+  點一下展開或收起。雙擊某一行，會在瀏覽器打開那台的遠端桌面（port 8771）：*Direct link* 存過它的 token 就直接帶上，
+  沒有的話網頁會要你貼上。只接受那個位址連進來；收到的文字會打進那個 session，
   所以不要在有陌生人靠近的地方開著。
 - **透過 Tailscale 傳訊息到另一台電腦的 AMC**：同一個 `peer_send.py`，在 `⚙` → *Remote Access* 的
   Tailscale 那段設定好之後會先走 Tailscale，連不上對方的 AMC 時才改走藍牙（下面的 *Bluetooth backup* 那段）。
@@ -1120,6 +1132,8 @@ Tasks 和 Sessions 兩欄可以換成一個從斜上方看的營地：⚙ → *L
   `"peers"`，正在用的那台是 `"peer"`（不會 commit）。拿到 token 就能完全控制那台
   AMC：某一台按了 *New token*，要把新的貼到另一台。訊息開頭會寫 `via peer_send (Tailscale)` 或 `(Bluetooth)`，
   Tasks 上方的連線圖兩種都會顯示。只設 Tailscale 也會顯示；這台的 remote access 關著時是灰色（對方的訊息進不來）。
+- **⚙ → Remote Access** 先顯示總覽：Tailscale 的步驟，再來每個部分一行，並寫著它現在的內容（*Phone and remote desktop links*、
+  *Groups*、*Direct link*、*Bluetooth backup*）；每個部分各自一頁，用 *◂ Remote Access* 回總覽。選單比視窗高時，會在選單裡捲動。
 - **電腦群組**：在 `⚙` → *Remote Access* → *Groups* 按 *Create group*（這台會是第一個成員），再按 *Add computer*，
   會列出同一個 Tailscale 網路上有開 AMC、還不在群組裡的電腦；按 *Invite*，對方的 AMC 視窗上方會問要 *Allow* 還是
   *Deny*。對方按 Allow 後，每個成員都會有它，不用複製 token。之後任何成員的 session 都可以傳訊息到另一台的分頁：

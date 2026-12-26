@@ -2,6 +2,25 @@
 
 All notable changes to this project are listed here, newest first.
 
+## 2026-12-26 – v5.7.0: Remote Access in pages; the link above Tasks folded, double-click for remote desktop
+
+### Added
+- The link above Tasks: double-click a computer's row for its remote desktop page (port 8771)
+  in the browser, with its token when ⚙ → Remote Access → Direct link keeps one; without, the
+  page asks for it (a group gives messages only, not its members' tokens).
+
+### Changed
+- The link above Tasks is folded into one line by default: how many computers and how their
+  latest messages went (`▸ ⇄ 4 computers: 2 ok, 1 failed, 1 new`, ⇄ coloured by the worst);
+  a click shows or hides a row for each, remembered.
+- ⚙ → Remote Access opens on an overview (Tailscale's steps, then a row for each part with what
+  it holds now), each part on a page of its own: Phone and remote desktop links, Groups,
+  Direct link, Bluetooth backup.
+
+### Fixed
+- A menu taller than the window was pushed up past its top, which could not be scrolled to
+  (Remote Access with two groups): menus now scroll inside, their top in the window.
+
 ## 2026-12-09 – v5.6.0: groups of computers; the agy window on Windows 11
 
 Brings the groups below (`43a08c0`), and:
